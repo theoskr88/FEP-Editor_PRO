@@ -270,7 +270,7 @@ jobs:
           "$tools/apksigner" verify --print-certs "$previous" > previous-signing.txt
           "$tools/apksigner" verify --print-certs "$current" > rc2-signing.txt
           fingerprints() {
-            sed -nEi '/^[[:space:]]*Signer/I s/.*certificate[[:space:]]+SHA-?256[^:]*:[[:space:]]*([[:xdigit:]:]+)[[:space:]]*$/\1/Ip' "$1" \
+            sed -nE '/^[[:space:]]*Signer/I s/.*certificate[[:space:]]+SHA-?256[^:]*:[[:space:]]*([[:xdigit:]:]+)[[:space:]]*$/\1/Ip' "$1" \
               | tr -d ':' | tr '[:upper:]' '[:lower:]' | grep -Ex '[0-9a-f]{64}' | sort -u
           }
           previous_fingerprint=$(fingerprints previous-signing.txt || true)
