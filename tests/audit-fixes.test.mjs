@@ -49,3 +49,23 @@ test('Premium: imágenes de marca sin espacios y protegidas por el caché offlin
  assert(sw.includes('src\\/brand'));
  assert(code.includes('logo-fep-editor-pro.png'));
 });
+
+test('RC2 protects background removal, keyboard shortcuts and export transitions', async()=>{
+ const app=await fs.readFile('app.js','utf8');
+ const removal=app.slice(app.indexOf("$('removeUniformBg').onclick="),app.indexOf('function paintDesign('));
+ assert.match(removal,/base64Length\*3\/4-padding>ASSET_LIMITS.bytes/);
+ assert(removal.includes('enforceDocumentBudget('));
+ const keyboard=app.slice(app.lastIndexOf("document.addEventListener('keydown'"));
+ for(const guard of ["dialog[open]","sheetOverlay","exportBusy","recovering","projectSwitchBusy","layer.type==='glitter'"])assert(keyboard.includes(guard),guard);
+ assert(app.includes("'exportSVG','exportCutSVG'"));
+ assert.match(app,/if\(recording\|\|photoBusy\|\|zoneBusy\|\|exportBusy.*antes de cambiar de proyecto/);
+ assert.match(app,/__fepFlushForUpdate=.*\|\|exportBusy/);
+});
+
+test('RC2 offline and Pages packages exclude runtime documentation', async()=>{
+ const manifest=JSON.parse(await fs.readFile('offline-manifest.json','utf8'));
+ assert(manifest.files.every(({path})=>!path.toLowerCase().endsWith('.md')));
+ const packaging=await fs.readFile('scripts/package.py','utf8');
+ assert(packaging.includes('choices=known_phases'));
+ assert(packaging.includes("p.suffix.lower()!='.md'"));
+});

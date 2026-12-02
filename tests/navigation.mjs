@@ -2,8 +2,12 @@
 // is simultaneously visible. This never unhides DOM or changes editor state.
 export function withToolNavigation(page){
  const actions=new Set(['click','tap','fill','selectOption','setInputFiles','check','uncheck','setChecked','dispatchEvent','scrollIntoViewIfNeeded','screenshot']);
- async function reveal(locator){await locator.waitFor({state:'attached'});const target=await locator.evaluate(node=>({panel:node.closest('[data-tool-panel]')?.dataset.toolPanel,sheet:!!node.closest('#sheetOverlay'),workspace:!!node.closest('#canvasPanel,#viewPanel'),details:[...function*(n){for(let p=n.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS'&&!p.open)yield p.id}(node)].reverse()}));
+ async function reveal(locator){await locator.waitFor({state:'attached'});const target=await locator.evaluate(node=>({panel:node.closest('[data-tool-panel]')?.dataset.toolPanel,scene:node.closest('[data-p7-scene]')?.dataset.p7Scene,sheet:!!node.closest('#sheetOverlay'),workspace:!!node.closest('#canvasPanel,#viewPanel'),details:[...function*(n){for(let p=n.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS'&&!p.open)yield p.id}(node)].reverse()}));
   if(target.panel){const needs=await page.evaluate(tool=>document.getElementById('panel-'+tool).hidden||(matchMedia('(max-width:900px)').matches&&document.getElementById('toolsDock').dataset.open!=='true'),target.panel);if(needs)await page.locator('#tab-'+target.panel).click()}
+  if(target.scene){
+   const button=page.locator('[data-scene-tab="'+target.scene+'"]');
+   if(await button.getAttribute('aria-selected')!=='true')await button.click();
+  }
   if(target.workspace&&await page.evaluate(()=>matchMedia('(max-width:900px)').matches&&document.getElementById('toolsDock').dataset.open==='true'))await page.locator('#closeTools').click();
   for(const id of target.details){if(id&&!(await page.locator('#'+id).evaluate(n=>n.open)))await page.locator('#'+id+'>summary').click()}
  }

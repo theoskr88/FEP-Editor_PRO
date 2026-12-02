@@ -1,4 +1,4 @@
-import {stickers,stickerCategories,getSticker,searchStickers,stickerSvg} from './stickers.js?v=fep-881099a5906b68b4';
+import {stickers,stickerCategories,getSticker,searchStickers,stickerSvg} from './stickers.js?v=fep-538707ee4be47b5c';
 export function createStickerControls({get=id=>document.getElementById(id),selected,insert,commit,dimensions,notify,busy=()=>false}){
  let chosen=stickers[0],lastLayer;
  const category=get('stickerCategory'),grid=get('stickerGrid');for(const[id,label]of Object.entries(stickerCategories)){const o=document.createElement('option');o.value=id;o.textContent=label;category.append(o)}

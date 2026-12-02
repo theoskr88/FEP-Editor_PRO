@@ -1,12 +1,21 @@
 name: FEP Editor PRO — Premium final
 concurrency:
-  group: fep-editor-android-${{ github.ref }}
+  group: fep-editor-android-${{ github.ref }}-${{ inputs.audit_signing_history || false }}
   cancel-in-progress: true
 on:
   workflow_dispatch:
+    inputs:
+      audit_signing_history:
+        description: Compare the public certificate fingerprints in historical artifacts
+        type: boolean
+        default: false
+  pull_request:
+    branches:
+      - desarrollo/fep-editor-pro-premium-final
   push:
     branches:
       - desarrollo/fep-editor-pro-premium-final
+      - release/rc2-premium-estable
     paths:
       - 'capacitor.config.json'
       - 'scripts/build-mobile-web.py'
@@ -24,11 +33,17 @@ on:
       - 'package-lock.json'
 jobs:
   android-debug:
+    if: inputs.audit_signing_history != true && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'release/rc2-premium-estable'))
     runs-on: ubuntu-24.04
+    env:
+      FEP_RC2: ${{ github.ref == 'refs/heads/release/rc2-premium-estable' || github.event_name == 'pull_request' }}
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: ${{ github.event_name != 'pull_request' }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -45,6 +60,8 @@ jobs:
           echo "Android SDK: ${ANDROID_HOME}"
       # Internal debug builds only. Not for production releases.
       - name: Restore Android test signing certificate
+        if: env.FEP_RC2 != 'true'
+        id: test-key-cache
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
@@ -52,6 +69,7 @@ jobs:
       # A stable debug keystore can be provided via Repository Secrets across branches.
       # No secret means a branch-local testing signature; NEVER assume in-place upgrade.
       - name: Load stable Android test keystore when configured
+        if: env.FEP_RC2 != 'true'
         shell: bash
         env:
           TEST_KEYSTORE_BASE64: ${{ secrets.ANDROID_TEST_KEYSTORE_BASE64 }}
@@ -67,6 +85,7 @@ jobs:
             echo "::warning::No shared test certificate configured: builds across branches can have different signatures. Back up projects before reinstalling."
           fi
       - name: Initialize signing certificate if missing
+        if: env.FEP_RC2 != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -77,6 +96,7 @@ jobs:
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
           chmod 600 "$HOME/.android/debug.keystore"
       - name: Report debug signing certificate fingerprint
+        if: env.FEP_RC2 != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -162,19 +182,22 @@ jobs:
           # Advance Android versionCode for install-over-install compatibility.
           python3 - <<'PY'
           from pathlib import Path
-          import os, re
+          import json, os, re
           path=Path('android/app/build.gradle')
           value=path.read_text()
-          code=1000+int(os.environ['GITHUB_RUN_NUMBER'])
+          code=1151 if os.environ['FEP_RC2']=='true' else 1000+int(os.environ['GITHUB_RUN_NUMBER'])
           updated,count=re.subn(r'(?m)^([ \t]*versionCode[ \t]+)\d+[ \t]*$',lambda m:m.group(1)+str(code),value)
           if count != 1:
               raise SystemExit('Cannot uniquely update Android versionCode')
           value=updated
-          updated,count=re.subn(r'(?m)^([ \t]*versionName[ \t]+).+$',lambda m:m.group(1)+'"0.9.10-premium"',value)
+          version=json.loads(Path('package.json').read_text())['version']
+          if version == '0.9.10':
+              version += '-premium'
+          updated,count=re.subn(r'(?m)^([ \t]*versionName[ \t]+).+$',lambda m:m.group(1)+json.dumps(version),value)
           if count != 1:
               raise SystemExit('Cannot uniquely update Android versionName')
           path.write_text(updated)
-          print('Android versionCode:',code,'versionName: 0.9.10-premium')
+          print('Android versionCode:',code,'versionName:',version)
           PY
           python3 - <<'PY'
           import json
@@ -214,14 +237,51 @@ jobs:
           test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           grep -q 'android.media.action.IMAGE_CAPTURE' android/app/src/main/AndroidManifest.xml
           grep -q 'android.intent.action.GET_CONTENT' android/app/src/main/AndroidManifest.xml
-      - name: Compile Android debug APK
+      - name: Compile Android APK
         shell: bash
         run: |
           set -euo pipefail
           cd android
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug 2>&1 | tee ../android-build.log
+          task=assembleDebug
+          if [ "$FEP_RC2" = true ]; then task=assembleRelease; fi
+          if ! ./gradlew --no-daemon "$task" 2>&1 | tee ../android-build.log; then
+            python3 - <<'PYLOG'
+          from pathlib import Path
+          log = Path('../android-build.log').read_text(errors='replace').splitlines()
+          start = next((i for i, line in enumerate(log) if line.strip() == '* What went wrong:'), max(0, len(log) - 35))
+          lines = [line.strip() for line in log[start:start + 25] if line.strip()]
+          detail = '\n'.join(lines).replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print('::error title=Android Gradle build failed::' + detail[:5500])
+          PYLOG
+            exit 1
+          fi
+      - name: Verify RC2 unsigned APK
+        if: env.FEP_RC2 == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          test -s "$apk"
+          badging=$("$tools/aapt" dump badging "$apk")
+          grep -Fq "package: name='com.fep.editorpro' versionCode='1151' versionName='0.9.11-premium-rc2'" <<< "$badging"
+          if "$tools/apksigner" verify "$apk"; then
+            echo "::error::RC2 build must be unsigned before offline signing."
+            exit 1
+          fi
+          sha256sum "$apk" > rc2-unsigned.sha256
+      - name: Upload RC2 intermediate for offline signing
+        if: env.FEP_RC2 == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fep-editor-pro-0.9.11-premium-rc2-unsigned-for-signing
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+            rc2-unsigned.sha256
       - name: Build signed release APK and Play App Bundle when secrets exist
+        if: env.FEP_RC2 != 'true'
         shell: bash
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -272,6 +332,7 @@ jobs:
           sha256sum android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/bundle/release/app-release.aab > release-checksums.sha256
           rm -f android/app/fep-release.keystore
       - name: Verify APK and checksum
+        if: env.FEP_RC2 != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -281,7 +342,7 @@ jobs:
           unzip -l "$apk" | grep -q 'AndroidManifest.xml'
           sha256sum "$apk" > app-debug.apk.sha256
       - name: Upload signed release artifacts if configured
-        if: success()
+        if: env.FEP_RC2 != 'true' && success()
         uses: actions/upload-artifact@v4
         with:
           name: fep-editor-pro-p6-signed-release
@@ -292,7 +353,7 @@ jobs:
             release-checksums.sha256
             android-release-build.log
       - name: Upload debug APK and logs
-        if: always()
+        if: env.FEP_RC2 != 'true' && always()
         uses: actions/upload-artifact@v4
         with:
           name: fep-editor-pro-android-debug
@@ -303,3 +364,41 @@ jobs:
             android-build.log
             offline-manifest.json
             debug-signing-fingerprint.txt
+      - name: Upload RC2 build evidence
+        if: env.FEP_RC2 == 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fep-rc2-android-evidence
+          if-no-files-found: warn
+          path: android-build.log
+  signing-history:
+    if: github.ref == 'refs/heads/release/rc2-premium-estable' && inputs.audit_signing_history == true
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+    steps:
+      - name: Inspect historical artifacts for the public signing fingerprints
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          for run in 46890524201 46887676343 45885465141 45704839427 45691303861 45612358468 45437429669 45431969636; do
+            dir="$RUNNER_TEMP/fep-history/$run"
+            if ! gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern '*android-debug*' --dir "$dir" >/dev/null 2>&1; then
+              echo "::notice::Run $run: historical debug artifact unavailable"
+              continue
+            fi
+            recorded=$(find "$dir" -name '*fingerprint.txt' -exec sed -n 's/^Debug certificate SHA256: //p' {} + |
+              tr -d ':' | tr '[:upper:]' '[:lower:]')
+            apk=$(find "$dir" -name app-debug.apk -print -quit)
+            if [ -z "$apk" ]; then
+              echo "::notice::Run $run: archived keystore fingerprint ${recorded:-unavailable}; APK unavailable"
+              continue
+            fi
+            sig=$("$tools/apksigner" verify --print-certs "$apk")
+            actual=$(sed -nE '/^[[:space:]]*(V[0-9.]+[[:space:]]+)?Signer/I s/.*certificate[[:space:]]+SHA-?256[^:]*:[[:space:]]*([[:xdigit:]:]+)[[:space:]]*$/\1/Ip' <<< "$sig" |
+              tr -d ':' | tr '[:upper:]' '[:lower:]' | sort -u | paste -sd, -)
+            echo "::notice::Run $run: archived keystore fingerprint ${recorded:-unavailable}; APK signer ${actual:-unavailable}"
+          done

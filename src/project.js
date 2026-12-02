@@ -1,10 +1,10 @@
-import {normalizeZoneBank} from './zones.js?v=fep-881099a5906b68b4';
-import {normalizeMockup} from './mockup-settings.js?v=fep-881099a5906b68b4';
-import {validateCreative,validatePatternBudget} from './creative.js?v=fep-881099a5906b68b4';
-import {profileById,profileVariant} from './product-profiles.js?v=fep-881099a5906b68b4';
-import {validateVector} from './vector.js?v=fep-881099a5906b68b4';
-import {normalizeFreeDesign,validateShape} from './free-design.js?v=fep-881099a5906b68b4';
-import {glitterSettings,migrateLegacyGlitter,GLITTER_SCHEMA} from './glitter.js?v=fep-881099a5906b68b4';
+import {normalizeZoneBank} from './zones.js?v=fep-538707ee4be47b5c';
+import {normalizeMockup} from './mockup-settings.js?v=fep-538707ee4be47b5c';
+import {validateCreative,validatePatternBudget} from './creative.js?v=fep-538707ee4be47b5c';
+import {profileById,profileVariant} from './product-profiles.js?v=fep-538707ee4be47b5c';
+import {validateVector} from './vector.js?v=fep-538707ee4be47b5c';
+import {normalizeFreeDesign,validateShape} from './free-design.js?v=fep-538707ee4be47b5c';
+import {glitterSettings,migrateLegacyGlitter,GLITTER_SCHEMA} from './glitter.js?v=fep-538707ee4be47b5c';
 // Validate before changing any live editor state. Legacy V1 remains readable.
 export function validateProject(data){
  if(!data||typeof data!=='object'||![undefined,1,2].includes(data.version)||!Array.isArray(data.elements)||data.elements.length>500)throw Error('Formato o número de capas inválido');
