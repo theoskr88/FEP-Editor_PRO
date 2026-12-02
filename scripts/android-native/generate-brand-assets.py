@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 root = Path("android/app/src/main/res")
-official = Path("src/brand/Logotipo FEP Editor Pro con Cubo Dorado.png")
+official = Path("src/brand/logo-fep-editor-pro.png")
 if not official.is_file():
     raise SystemExit("Falta el logotipo oficial FEP Editor PRO; no se genera una APK con imagen provisional")
 
