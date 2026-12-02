@@ -935,9 +935,20 @@ $('exportMockup').onclick=async()=>{
  finally{renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);camera.aspect=aspect;camera.updateProjectionMatrix();controls.enabled=enabled;if(show){$('showGuides').checked=true;buildModel()}photoBusy=false;resizeViewer();update3DControls();requestAnimationFrame(()=>resync3D({silent:true}))}
 };
 
-$('zoneViews').onclick=async()=>{if(!renderer||recording||photoBusy||zoneBusy||!zoneProduct)return;photoBusy=true;zoneBusy=true;update3DControls();const locked=[...document.querySelectorAll('button,input,select')].map(n=>[n,n.disabled]);for(const [n]of locked)n.disabled=true;const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),aspect=camera.aspect,position=camera.position.clone(),target=controls.target.clone(),enabled=controls.enabled,product=zoneProduct;try{controls.enabled=false;await waitForProduct();await sceneController.ready();const requestedWidth=sceneSettings.photoWidth,width=window.FEP_NATIVE?.isNative?Math.min(1920,requestedWidth):requestedWidth,height=Math.round(width*9/16),files=[];renderer.setPixelRatio(1);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();for(const def of zonesFor(product)){camera.position.set(...def.camera);camera.lookAt(0,0,0);fitTextileView();renderer.render(scene,camera);const png=await canvasBlob(renderer.domElement,'image/png');
- validatePngBytes(await png.arrayBuffer());
- files.push({name:def.id+'-mockup.png',data:png})}if(await saveBlob(await zipFiles(files),product+'-vistas-HD.zip'))notify('Vistas HD guardadas con todas las zonas diseñadas')}catch(error){notify('No se pudieron exportar las vistas: '+error.message)}finally{renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);camera.aspect=aspect;camera.updateProjectionMatrix();camera.position.copy(position);controls.target.copy(target);controls.enabled=enabled;photoBusy=false;zoneBusy=false;for(const [n,disabled]of locked)n.disabled=disabled;controls.update();resizeViewer();update3DControls()}};
+$('zoneViews').onclick=async()=>{if(!renderer||recording||photoBusy||zoneBusy||!zoneProduct)return;photoBusy=true;zoneBusy=true;update3DControls();const locked=[...document.querySelectorAll('button,input,select')].map(n=>[n,n.disabled]);for(const [n]of locked)n.disabled=true;const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),aspect=camera.aspect,position=camera.position.clone(),target=controls.target.clone(),enabled=controls.enabled,product=zoneProduct;try{controls.enabled=false;await waitForProduct();await sceneController.ready();const requestedWidth=sceneSettings.photoWidth,width=window.FEP_NATIVE?.isNative?Math.min(1920,requestedWidth):requestedWidth,height=Math.round(width*9/16),files=[];renderer.setPixelRatio(1);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();for(const def of zonesFor(product)){
+ camera.position.set(...def.camera);camera.lookAt(0,0,0);fitTextileView();renderer.render(scene,camera);
+ const shot=document.createElement('canvas');shot.width=width;shot.height=height;
+ try{
+  const ctx=shot.getContext('2d',{willReadFrequently:true});
+  if(!ctx)throw Error('No se puede preparar la captura 3D');
+  ctx.drawImage(renderer.domElement,0,0,width,height);
+  if([[.2,.2],[.5,.5],[.8,.8]].every(([x,y])=>ctx.getImageData(Math.floor(width*x),Math.floor(height*y),1,1).data[3]===0))
+   throw Error('Captura 3D vacía en zona '+def.id);
+  const png=await canvasBlob(shot,'image/png');
+  validatePngBytes(await png.arrayBuffer());
+  files.push({name:def.id+'-mockup.png',data:png});
+ }finally{shot.width=shot.height=1}
+}if(await saveBlob(await zipFiles(files),product+'-vistas-HD.zip'))notify('Vistas HD guardadas con todas las zonas diseñadas')}catch(error){notify('No se pudieron exportar las vistas: '+error.message)}finally{renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);camera.aspect=aspect;camera.updateProjectionMatrix();camera.position.copy(position);controls.target.copy(target);controls.enabled=enabled;photoBusy=false;zoneBusy=false;for(const [n,disabled]of locked)n.disabled=disabled;controls.update();resizeViewer();update3DControls()}};
 
 // V0.8: herramientas de exportación y presentación sin servidor ni pagos.
 $('viewerBackground').addEventListener('change',e=>{if(scene)scene.background=new THREE.Color(e.target.value)});
