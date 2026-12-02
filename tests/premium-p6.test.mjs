@@ -45,6 +45,6 @@ test('P6 offline pipeline and release signing are explicit and opt-in',()=>{
  assert(yaml.includes('ANDROID_TEST_KEYSTORE_BASE64'));
  assert(yaml.includes('ANDROID_KEYSTORE_BASE64'));
  assert(yaml.includes('bundleRelease'));
- assert(yaml.includes('release/rc1-correcciones-tecnicas'));
+ assert(yaml.includes('desarrollo/fep-editor-pro-premium-final'));
  assert.equal(PRODUCT_PROFILES.length,10);
 });
