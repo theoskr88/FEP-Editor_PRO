@@ -190,7 +190,7 @@ jobs:
           PY
           python3 scripts/android-native/patch-manifest.py
           # An approved logo is mandatory: fail closed rather than ship old artwork.
-          test -s "src/brand/Logotipo FEP Editor Pro con Cubo Dorado.png"
+          test -s "src/brand/logo-fep-editor-pro.png"
           python3 -m venv /tmp/fep-brand-venv
           /tmp/fep-brand-venv/bin/python -m pip install --quiet Pillow==11.3.0
           /tmp/fep-brand-venv/bin/python scripts/android-native/generate-brand-assets.py
