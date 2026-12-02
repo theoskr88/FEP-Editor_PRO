@@ -419,8 +419,27 @@ $('imageFile').onchange=async ev=>{
   $('imageFile').click();
  };
 }
-$('delete').onclick=()=>{if(selected>=0){addHistory();elements.splice(selected,1);selected=-1;refreshSelectedLabel();updateImageControls();draw()}};
+$('delete').onclick=()=>{if(selected>=0&&!elements[selected]?.locked){addHistory();elements.splice(selected,1);selected=-1;refreshSelectedLabel();updateImageControls();draw()}};
 $('clear').onclick=()=>{addHistory();elements=[];selected=-1;refreshSelectedLabel();updateImageControls();draw()};$('undo').onclick=undo;$('redo').onclick=redo;
+document.addEventListener('keydown',event=>{
+ if(event.defaultPrevented||event.altKey||event.target?.closest?.('input,textarea,select,[contenteditable="true"]')||document.activeElement?.isContentEditable)return;
+ const key=event.key.toLowerCase(),mod=event.ctrlKey||event.metaKey;
+ if(mod&&key==='z'){event.preventDefault();event.shiftKey?redo():undo();return}
+ if(mod&&key==='y'){event.preventDefault();redo();return}
+ if(mod)return;
+ const layer=elements[selected];
+ if(!layer||layer.locked)return;
+ if(key==='delete'||key==='backspace'){event.preventDefault();$('delete').click();return}
+ const moves={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]};
+ const delta=moves[key];if(!delta)return;
+ event.preventDefault();
+ if(!event.repeat)addHistory();
+ // Normalized coordinates; 0.1 cm is 1 mm in the current document.
+ layer.x=Math.max(0,Math.min(1,(Number(layer.x)||0)+delta[0]*.1/documentWidth));
+ layer.y=Math.max(0,Math.min(1,(Number(layer.y)||0)+delta[1]*.1/documentHeight));
+ draw();
+});
+
 $('rotationDeg').addEventListener('input',e=>setPrintRotation(e.target.value));
 $('rotationReset').onclick=()=>setPrintRotation(DEFAULT_PRINT_ROTATION_DEG);
 $('rotateMinus').onclick=()=>setPrintRotation(printRotationDeg-5);
