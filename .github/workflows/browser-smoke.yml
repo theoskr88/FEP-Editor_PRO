@@ -30,7 +30,7 @@ jobs:
       - name: Install test dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install headless Chromium and system libraries
-        run: ./node_modules/.bin/playwright install --with-deps chromium
+        run: node ./node_modules/playwright-core/cli.js install --with-deps chromium
       - name: Finalize exact offline asset hashes for browser
         run: python3 scripts/finalize-offline.py
       - name: Run real Chromium 2D and export regression suite
