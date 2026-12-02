@@ -234,7 +234,16 @@ jobs:
           set -euo pipefail
           cd android
           chmod +x gradlew
-          if ! ./gradlew --no-daemon assembleDebug 2>&1 | tee ../android-build.log; then
+          signing=()
+          if [ "$FEP_RC2" = true ]; then
+            signing+=(
+              "-Pandroid.injected.signing.store.file=$HOME/.android/debug.keystore"
+              "-Pandroid.injected.signing.store.password=android"
+              "-Pandroid.injected.signing.key.alias=androiddebugkey"
+              "-Pandroid.injected.signing.key.password=android"
+            )
+          fi
+          if ! ./gradlew --no-daemon assembleDebug "${signing[@]}" 2>&1 | tee ../android-build.log; then
             python3 - <<'PYLOG'
           from pathlib import Path
           log = Path('../android-build.log').read_text(errors='replace').splitlines()
@@ -270,7 +279,7 @@ jobs:
           "$tools/apksigner" verify --print-certs "$previous" > previous-signing.txt
           "$tools/apksigner" verify --print-certs "$current" > rc2-signing.txt
           fingerprints() {
-            sed -nE '/^[[:space:]]*Signer/I s/.*certificate[[:space:]]+SHA-?256[^:]*:[[:space:]]*([[:xdigit:]:]+)[[:space:]]*$/\1/Ip' "$1" \
+            sed -nE '/^[[:space:]]*(V[0-9.]+[[:space:]]+)?Signer/I s/.*certificate[[:space:]]+SHA-?256[^:]*:[[:space:]]*([[:xdigit:]:]+)[[:space:]]*$/\1/Ip' "$1" \
               | tr -d ':' | tr '[:upper:]' '[:lower:]' | grep -Ex '[0-9a-f]{64}' | sort -u
           }
           previous_fingerprint=$(fingerprints previous-signing.txt || true)
@@ -289,6 +298,10 @@ jobs:
             recorded_fingerprint=$(sed -n 's/^Debug certificate SHA256: //p' "$recorded_file" | tr -d ':' | tr '[:upper:]' '[:lower:]')
           fi
           echo "::notice::Verificación de firma. Caché exacta: $CACHE_HIT. APK anterior: $previous_fingerprint. Almacén anterior registrado: $recorded_fingerprint. Almacén restaurado: $configured_fingerprint. APK RC2: $current_fingerprint."
+          if [ "$current_fingerprint" != "$configured_fingerprint" ]; then
+            echo "::error::Gradle no firmó RC2 con el almacén de firma seleccionado."
+            exit 1
+          fi
           if [ "$previous_fingerprint" != "$current_fingerprint" ]; then
             echo "::error::El certificado de RC2 no coincide con el APK 0.9.10-premium. No se publicará el APK."
             exit 1
