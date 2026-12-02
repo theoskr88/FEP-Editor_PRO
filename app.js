@@ -30,7 +30,7 @@ import {initPremiumP6} from './src/premium-p6.js?v=fep-6a4c2734f7b31778';
 import {initPremiumP7} from './src/premium-p7.js?v=fep-6a4c2734f7b31778';
 import {initTextPresets} from './src/premium-p7-typography.js?v=fep-6a4c2734f7b31778';
 import {initIntegratedWorkspace} from './src/premium-p8p9.js?v=fep-6a4c2734f7b31778';
-import {drawWatermark} from './src/photo-tools.js?v=fep-6a4c2734f7b31778';
+import {drawWatermark,removeUniformBackground} from './src/photo-tools.js?v=fep-6a4c2734f7b31778';
 import {validatePngBytes,validatePdfBytes} from './src/export-integrity.js?v=fep-6a4c2734f7b31778';
 import {openDocumentStore,createAutosave} from './src/persistence.js?v=fep-6a4c2734f7b31778';
 let sceneSettings=normalizeMockup(),sceneController,photoBusy=false;
@@ -126,6 +126,39 @@ $('imageHeightCm').addEventListener('change',()=>{
  $('imageRotation').onchange=()=>{const e=elements[selected],value=Number($('imageRotation').value);if(e?.type!=='image'||e.locked||!Number.isFinite(value)||value< -180||value>180){updateImageControls();return}if(value===Number(e.rotation||0))return;addHistory();e.rotation=value;draw();updateImageControls()};
  $('imageOpacity').oninput=event=>{$('imageOpacityValue').textContent=event.target.value+'%'};
  $('imageOpacity').onchange=event=>{const e=elements[selected];if(e?.type!=='image'||e.locked)return;addHistory();e.opacity=Number(event.target.value)/100;draw();updateImageControls()};
+ const remover=document.createElement('div');remover.className='control-card';
+ remover.innerHTML='<strong>Quitar fondo uniforme</strong><label>Tolerancia <input id="uniformBgTolerance" type="range" min="10" max="110" value="42"></label><span id="uniformBgValue">42</span><button type="button" id="removeUniformBg">Quitar fondo uniforme</button><p class="hint">Solo funciona con fondos de color uniforme; operación reversible con Deshacer.</p>';
+ group.after(remover);
+ $('uniformBgTolerance').oninput=event=>$('uniformBgValue').textContent=event.target.value;
+ $('removeUniformBg').onclick=async()=>{
+  const index=selected,layer=elements[index],button=$('removeUniformBg');
+  if(layer?.type!=='image'||layer.locked){notify('Selecciona una fotografía desbloqueada');return}
+  button.disabled=true;
+  try{
+   const img=getImage(layer);
+   if(!img?.complete||!img.naturalWidth||!img.naturalHeight)throw Error('La imagen aún está cargando');
+   if(img.naturalWidth*img.naturalHeight>6_000_000)throw Error('La herramienta admite imágenes de hasta 6 megapíxeles');
+   const working=document.createElement('canvas');working.width=img.naturalWidth;working.height=img.naturalHeight;
+   try{
+    const context=working.getContext('2d',{willReadFrequently:true});
+    if(!context)throw Error('No se puede procesar esta fotografía');
+    context.drawImage(img,0,0);
+    const rgba=context.getImageData(0,0,working.width,working.height);
+    const result=removeUniformBackground(rgba.data,working.width,working.height,{tolerance:Number($('uniformBgTolerance').value)});
+    if(!result.removed)throw Error('No se detectó un fondo uniforme en los bordes');
+    context.putImageData(rgba,0,0);
+    const nextData=working.toDataURL('image/png');
+    const nextImage=new Image();
+    await new Promise((resolve,reject)=>{nextImage.onload=resolve;nextImage.onerror=()=>reject(Error('No se pudo validar la fotografía resultante'));nextImage.src=nextData});
+    if(elements[index]!==layer||selected!==index)throw Error('Cambió la selección; se conservó la imagen original');
+    enforceLayerBudget(elements.map((e,i)=>i===index?{...e,data:nextData,img:nextImage}:e));
+    addHistory();layer.data=nextData;layer.img=nextImage;
+    draw();updateImageControls();notify('Fondo uniforme eliminado en '+result.removed+' píxeles. Usa Deshacer para revertir.');
+   }finally{working.width=working.height=1}
+  }catch(error){notify('No se pudo quitar el fondo: '+error.message)}
+  finally{button.disabled=false}
+ };
+
 }
 
 function paintDesign(target,width,height,{transparent=!!zoneProduct||(editorMode==='free'&&freeDesign.background==='transparent'),onlyLayer=null,source=elements,pageWidth=documentWidth,pageHeight=documentHeight,referenceWidth=canvas.width}={}){
