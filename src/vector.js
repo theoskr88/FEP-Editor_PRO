@@ -1,6 +1,6 @@
-import {gradientFill} from './creative.js?v=fep-cabb124d5258d325';
-import Clipper from '../vendor/clipper.js?v=fep-cabb124d5258d325';
-import glyphs from '../vendor/font-outlines.js?v=fep-cabb124d5258d325';
+import {gradientFill} from './creative.js?v=fep-c406666c4070955c';
+import Clipper from '../vendor/clipper.js?v=fep-c406666c4070955c';
+import glyphs from '../vendor/font-outlines.js?v=fep-c406666c4070955c';
 const SCALE=10000;
 export function validateVector(e){
  if(!Array.isArray(e.paths)||!e.paths.length||e.paths.length>512)throw Error('Trazado vacío o demasiado complejo');let count=0;

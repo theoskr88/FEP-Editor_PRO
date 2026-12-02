@@ -1,4 +1,4 @@
-import {CREATIVE_TEMPLATES} from './creative.js?v=fep-cabb124d5258d325';
+import {CREATIVE_TEMPLATES} from './creative.js?v=fep-c406666c4070955c';
 export function createCreativeControls({state,apply,template,notify}){
  const get=id=>document.getElementById(id);let last;
  const run=fn=>{try{fn()}catch(error){notify(error.message)}};

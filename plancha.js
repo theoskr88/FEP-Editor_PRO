@@ -1,7 +1,7 @@
-import {safePrintDpi} from './src/premium-p4.js?v=fep-cabb124d5258d325';
-import {packSheets,printQuality,printSettings,readPrintDpi,PRINT_LIMITS} from './src/print-layout.js?v=fep-cabb124d5258d325';
-import {pdfPrintJob} from './src/print-pdf.js?v=fep-cabb124d5258d325';
-import {imageInfo} from './src/assets.js?v=fep-cabb124d5258d325';
+import {safePrintDpi} from './src/premium-p4.js?v=fep-c406666c4070955c';
+import {packSheets,printQuality,printSettings,readPrintDpi,PRINT_LIMITS} from './src/print-layout.js?v=fep-c406666c4070955c';
+import {pdfPrintJob} from './src/print-pdf.js?v=fep-c406666c4070955c';
+import {imageInfo} from './src/assets.js?v=fep-c406666c4070955c';
 /* Plancha de impresión — V0.9.0, independiente del visor 3D. */
 const el=id=>document.getElementById(id);
 const sheetPixelLimit=()=>window.FEP_NATIVE?.isNative?4_000_000:40_000_000;

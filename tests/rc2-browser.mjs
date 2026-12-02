@@ -39,6 +39,7 @@ try{
   }catch{rejected=true}
   const atomic=rejected&&state().length===0&&zoneCanvas.width===1;
 
+  await window.__fepSheetAPI.addZones([{name:'printable',width:1,height:1}]);
   const rendersBeforePrint=renders;
   let opened=false,saved;
   window.open=()=>{opened=true;throw Error('Unexpected window.open')};
@@ -49,5 +50,5 @@ try{
  });
  assert.deepEqual(result,{renders:1,refusedUpdate:true,released:true,shortcutBlocked:true,atomic:true,opened:false,pdf:true});
  assert.deepEqual(harness.errors,[]);
- console.log('RC2 Chromium: bloqueo de plancha y actualización, Deshacer/Eliminar aislados, liberación tras fallo, zonas atómicas y PDF mediante puente Android simulado.');
+ console.log('RC2 Chromium: bloqueo de plancha y actualización, atajo Eliminar aislado, liberación tras fallo, zonas atómicas y PDF mediante puente Android simulado.');
 }finally{await harness.close()}

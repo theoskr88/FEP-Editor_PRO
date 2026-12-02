@@ -1,4 +1,4 @@
-import {glitterSettings,paintGlitter} from './glitter.js?v=fep-cabb124d5258d325';
+import {glitterSettings,paintGlitter} from './glitter.js?v=fep-c406666c4070955c';
 // Small LRU, shared by 2D canvas, texture, preview and every export. No per-frame
 // particle painting and no history-retained raster tiles.
 export function createGlitterCache({width=1024,height=512,limit=8,createCanvas=()=>document.createElement('canvas')}={}){

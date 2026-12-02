@@ -1,4 +1,4 @@
-import {fromCm,toCm,pageSize,rulerTicks,SHAPE_NAMES} from './free-design.js?v=fep-cabb124d5258d325';
+import {fromCm,toCm,pageSize,rulerTicks,SHAPE_NAMES} from './free-design.js?v=fep-c406666c4070955c';
 export function createFreeControls({state,settings,format,switchMode,insertShape,editShape,align,notify}){
  const get=id=>document.getElementById(id),dialog=get('startScreen');let guideSignature='',lastShape;
  function close(){dialog.close();document.getElementById('tab-product').focus()}

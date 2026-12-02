@@ -235,12 +235,16 @@ jobs:
           run-id: '46890524201'
           github-token: ${{ github.token }}
       - name: Verify RC2 upgrade identity
+        id: rc2-identity
         if: github.ref == 'refs/heads/release/rc2-premium-estable'
         shell: bash
         run: |
           set -euo pipefail
           tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
-          previous=previous-premium/app-debug.apk
+          mapfile -t previous_apks < <(find previous-premium -type f -name app-debug.apk)
+          test "${#previous_apks[@]}" -eq 1
+          previous="${previous_apks[0]}"
+          printf "previous_apk=%s\n" "$previous" >> "$GITHUB_OUTPUT"
           current=android/app/build/outputs/apk/debug/app-debug.apk
           "$tools/apksigner" verify --print-certs "$previous" > previous-signing.txt
           "$tools/apksigner" verify --print-certs "$current" > rc2-signing.txt
@@ -255,16 +259,40 @@ jobs:
           test -n "$previous_code" && test -n "$current_code" && test "$current_code" -gt "$previous_code"
           printf 'Android versionCode %s → %s\n' "$previous_code" "$current_code" > rc2-upgrade.txt
           grep 'certificate SHA-256 digest:' rc2-signing.txt >> rc2-upgrade.txt
-          sha256sum "$current" | tee -a rc2-upgrade.txt
+          checksum=$(sha256sum "$current" | cut -d " " -f 1)
+          printf "%s  app-debug.apk\n" "$checksum" | tee -a rc2-upgrade.txt
+          printf "sha256=%s\n" "$checksum" >> "$GITHUB_OUTPUT"
       - name: Upload RC2 APK verified against previous Premium
         if: github.ref == 'refs/heads/release/rc2-premium-estable' && success()
         uses: actions/upload-artifact@v4
         with:
-          name: fep-editor-pro-0.9.11-premium-rc2
+          name: fep-editor-pro-0.9.11-premium-rc2-${{ steps.rc2-identity.outputs.sha256 }}
           if-no-files-found: error
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             rc2-upgrade.txt
+      - name: Enable KVM for RC2 in-place upgrade test
+        if: github.ref == 'refs/heads/release/rc2-premium-estable'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test Android in-place upgrade and project retention
+        if: github.ref == 'refs/heads/release/rc2-premium-estable'
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          FEP_PREVIOUS_APK: ${{ steps.rc2-identity.outputs.previous_apk }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disk-size: 2048M
+          ram-size: 2048M
+          disable-animations: true
+          emulator-boot-timeout: 360
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -partition-size 2048
+          script: bash -o pipefail -c "node scripts/android-rc2-upgrade.mjs | tee rc2-emulator.txt"
       - name: Build signed release APK and Play App Bundle when secrets exist
         if: github.ref != 'refs/heads/release/rc2-premium-estable'
         shell: bash
@@ -360,3 +388,4 @@ jobs:
             previous-signing.txt
             rc2-signing.txt
             rc2-upgrade.txt
+            rc2-emulator.txt
