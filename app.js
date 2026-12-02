@@ -1,46 +1,46 @@
-import {trimUndoMemory} from './src/history-budget.js?v=fep-881099a5906b68b4';
-import {createLocalOperation} from './src/local-operation.js?v=fep-881099a5906b68b4';
-import {openProjectLibrary,createProjectSession,cleanDocument,documentDigest} from './src/projects.js?v=fep-881099a5906b68b4';
-import {createProjectManager} from './src/project-manager.js?v=fep-881099a5906b68b4';
-import {zonesFor,emptyZones,zoneCanvasWidth,copyZoneLayers,allProjectLayers} from './src/zones.js?v=fep-881099a5906b68b4';
-import {createTextileMaps} from './src/textile-materials.js?v=fep-881099a5906b68b4';
-import {zipFiles} from './src/zip-store.js?v=fep-881099a5906b68b4';
-import {readFepLibraryZip} from './src/zip-read.js?v=fep-881099a5906b68b4';
-import {encodeVideoFrames} from './src/video-frames.js?v=fep-881099a5906b68b4';
-import {normalizeMockup} from './src/mockup-settings.js?v=fep-881099a5906b68b4';
-import {createMockupControls} from './src/mockup-controls.js?v=fep-881099a5906b68b4';
-import {validateCreative,validatePatternBudget,paintCreativeText,creativeTextBounds,paintCreativeImage,CREATIVE_TEMPLATES} from './src/creative.js?v=fep-881099a5906b68b4';
-import {createCreativeControls} from './src/creative-controls.js?v=fep-881099a5906b68b4';
-import {PRODUCT_PROFILES,PRODUCT_VARIANTS,profileById,isWrappedProduct,isMugProduct} from './src/product-profiles.js?v=fep-881099a5906b68b4';
-import {validateVector,shapePaths,physicalPaths,vectorFromPhysical,booleanPaths,offsetPaths,paintVector,vectorBounds,textToPaths,exportVectorSVG} from './src/vector.js?v=fep-881099a5906b68b4';
-import {createVectorControls} from './src/vector-controls.js?v=fep-881099a5906b68b4';
-import {getSticker} from './src/stickers.js?v=fep-881099a5906b68b4';
-import {normalizeFreeDesign,fromCm,pageSize,paintShape,shapeBounds,validateShape,alignedPosition} from './src/free-design.js?v=fep-881099a5906b68b4';
-import {createFreeControls} from './src/free-controls.js?v=fep-881099a5906b68b4';
-import {validateProject,validateStickerLayer} from './src/project.js?v=fep-881099a5906b68b4';
-import {createLayerList,layerName} from './src/layer-ui.js?v=fep-881099a5906b68b4';
-import {paintGlitter,glitterSettings,glitterTextureSize,glitterMaterialProperties,GLITTER_SCHEMA} from './src/glitter.js?v=fep-881099a5906b68b4';
-import {createGlitterCache} from './src/glitter-cache.js?v=fep-881099a5906b68b4';
-import {createGlitterControls} from './src/glitter-controls.js?v=fep-881099a5906b68b4';
-import {prepareProject} from './src/imports.js?v=fep-881099a5906b68b4';
-import {prepareImageFile,enforceDocumentBudget as enforceLayerBudget,ASSET_LIMITS} from './src/assets.js?v=fep-881099a5906b68b4';
-import {normalizePhoto} from './src/photo-import-mobile.js?v=fep-881099a5906b68b4';
-import {initPremiumP5} from './src/premium-p5.js?v=fep-881099a5906b68b4';
-import {initPremiumP6} from './src/premium-p6.js?v=fep-881099a5906b68b4';
-import {initPremiumP7} from './src/premium-p7.js?v=fep-881099a5906b68b4';
-import {initTextPresets} from './src/premium-p7-typography.js?v=fep-881099a5906b68b4';
-import {initIntegratedWorkspace} from './src/premium-p8p9.js?v=fep-881099a5906b68b4';
-import {drawWatermark,removeUniformBackground} from './src/photo-tools.js?v=fep-881099a5906b68b4';
-import {validatePngBytes,validatePdfBytes} from './src/export-integrity.js?v=fep-881099a5906b68b4';
-import {openDocumentStore,createAutosave} from './src/persistence.js?v=fep-881099a5906b68b4';
+import {trimUndoMemory} from './src/history-budget.js?v=fep-cabb124d5258d325';
+import {createLocalOperation} from './src/local-operation.js?v=fep-cabb124d5258d325';
+import {openProjectLibrary,createProjectSession,cleanDocument,documentDigest} from './src/projects.js?v=fep-cabb124d5258d325';
+import {createProjectManager} from './src/project-manager.js?v=fep-cabb124d5258d325';
+import {zonesFor,emptyZones,zoneCanvasWidth,copyZoneLayers,allProjectLayers} from './src/zones.js?v=fep-cabb124d5258d325';
+import {createTextileMaps} from './src/textile-materials.js?v=fep-cabb124d5258d325';
+import {zipFiles} from './src/zip-store.js?v=fep-cabb124d5258d325';
+import {readFepLibraryZip} from './src/zip-read.js?v=fep-cabb124d5258d325';
+import {encodeVideoFrames} from './src/video-frames.js?v=fep-cabb124d5258d325';
+import {normalizeMockup} from './src/mockup-settings.js?v=fep-cabb124d5258d325';
+import {createMockupControls} from './src/mockup-controls.js?v=fep-cabb124d5258d325';
+import {validateCreative,validatePatternBudget,paintCreativeText,creativeTextBounds,paintCreativeImage,CREATIVE_TEMPLATES} from './src/creative.js?v=fep-cabb124d5258d325';
+import {createCreativeControls} from './src/creative-controls.js?v=fep-cabb124d5258d325';
+import {PRODUCT_PROFILES,PRODUCT_VARIANTS,profileById,isWrappedProduct,isMugProduct} from './src/product-profiles.js?v=fep-cabb124d5258d325';
+import {validateVector,shapePaths,physicalPaths,vectorFromPhysical,booleanPaths,offsetPaths,paintVector,vectorBounds,textToPaths,exportVectorSVG} from './src/vector.js?v=fep-cabb124d5258d325';
+import {createVectorControls} from './src/vector-controls.js?v=fep-cabb124d5258d325';
+import {getSticker} from './src/stickers.js?v=fep-cabb124d5258d325';
+import {normalizeFreeDesign,fromCm,pageSize,paintShape,shapeBounds,validateShape,alignedPosition} from './src/free-design.js?v=fep-cabb124d5258d325';
+import {createFreeControls} from './src/free-controls.js?v=fep-cabb124d5258d325';
+import {validateProject,validateStickerLayer} from './src/project.js?v=fep-cabb124d5258d325';
+import {createLayerList,layerName} from './src/layer-ui.js?v=fep-cabb124d5258d325';
+import {paintGlitter,glitterSettings,glitterTextureSize,glitterMaterialProperties,GLITTER_SCHEMA} from './src/glitter.js?v=fep-cabb124d5258d325';
+import {createGlitterCache} from './src/glitter-cache.js?v=fep-cabb124d5258d325';
+import {createGlitterControls} from './src/glitter-controls.js?v=fep-cabb124d5258d325';
+import {prepareProject} from './src/imports.js?v=fep-cabb124d5258d325';
+import {prepareImageFile,enforceDocumentBudget as enforceLayerBudget,ASSET_LIMITS} from './src/assets.js?v=fep-cabb124d5258d325';
+import {normalizePhoto} from './src/photo-import-mobile.js?v=fep-cabb124d5258d325';
+import {initPremiumP5} from './src/premium-p5.js?v=fep-cabb124d5258d325';
+import {initPremiumP6} from './src/premium-p6.js?v=fep-cabb124d5258d325';
+import {initPremiumP7} from './src/premium-p7.js?v=fep-cabb124d5258d325';
+import {initTextPresets} from './src/premium-p7-typography.js?v=fep-cabb124d5258d325';
+import {initIntegratedWorkspace} from './src/premium-p8p9.js?v=fep-cabb124d5258d325';
+import {drawWatermark,removeUniformBackground} from './src/photo-tools.js?v=fep-cabb124d5258d325';
+import {validatePngBytes,validatePdfBytes} from './src/export-integrity.js?v=fep-cabb124d5258d325';
+import {openDocumentStore,createAutosave} from './src/persistence.js?v=fep-cabb124d5258d325';
 let sceneSettings=normalizeMockup(),sceneController,photoBusy=false;
 let materialVariant='original';
 let THREE,OrbitControls,resizeViewer=()=>{};
 let recovering=true,stickerController,stickerPainter,stickerGeometry,stickerReady;
-if(!window.__fepUI){try{window.__fepUI=(await import('./src/interface.js?v=fep-881099a5906b68b4')).initInterface()}catch{}}
+if(!window.__fepUI){try{window.__fepUI=(await import('./src/interface.js?v=fep-cabb124d5258d325')).initInterface()}catch{}}
 const ui=window.__fepUI||{refresh(){}};
 const $ = x=>document.getElementById(x); const canvas=$('designCanvas'),ctx=canvas.getContext('2d');
-const {snapCoordinate,moveLayerPrecisely,printPreflight,safePrintDpi}=await import('./src/premium-p4.js?v=fep-881099a5906b68b4');
+const {snapCoordinate,moveLayerPrecisely,printPreflight,safePrintDpi}=await import('./src/premium-p4.js?v=fep-cabb124d5258d325');
 let dragStart=null,gestureHistory=false,importGeneration=0;
 const canvasPointers=new Map();let pinchGesture=null;
 let precisionSnapEnabled=false;
@@ -148,10 +148,14 @@ $('imageHeightCm').addEventListener('change',()=>{
     if(!result.removed)throw Error('No se detectó un fondo uniforme en los bordes');
     context.putImageData(rgba,0,0);
     const nextData=working.toDataURL('image/png');
+    const base64Length=nextData.length-'data:image/png;base64,'.length;
+    const padding=nextData.endsWith('==')?2:Number(nextData.endsWith('='));
+    if(base64Length*3/4-padding>ASSET_LIMITS.bytes)throw Error('El PNG sin fondo supera el límite de 10 MiB; reduce primero la fotografía');
+    working.width=working.height=1;
     const nextImage=new Image();
     await new Promise((resolve,reject)=>{nextImage.onload=resolve;nextImage.onerror=()=>reject(Error('No se pudo validar la fotografía resultante'));nextImage.src=nextData});
-    if(elements[index]!==layer||selected!==index)throw Error('Cambió la selección; se conservó la imagen original');
-    enforceLayerBudget(elements.map((e,i)=>i===index?{...e,data:nextData,img:nextImage}:e));
+    if(elements[index]!==layer||selected!==index||layer.locked)throw Error('Cambió la selección; se conservó la imagen original');
+    enforceDocumentBudget(elements.map((e,i)=>i===index?{...e,data:nextData,img:nextImage}:e));
     addHistory();layer.data=nextData;layer.img=nextImage;
     draw();updateImageControls();notify('Fondo uniforme eliminado en '+result.removed+' píxeles. Usa Deshacer para revertir.');
    }finally{working.width=working.height=1}
@@ -227,7 +231,7 @@ function layerPinchMetrics(e){
  return null;
 }
 function clearCanvasGesture(){
- pinchGesture=null;dragging=false;resizing=false;dragStart=null;resizeStart=null;gestureHistory=false;updateImageControls();
+ pinchGesture=null;dragging=false;resizing=false;dragStart=null;resizeStart=null;gestureHistory=false;updateImageControls();refreshIndividualPreview();
 }
 canvas.addEventListener('pointerdown',ev=>{
  if(ev.pointerType==='touch')canvasPointers.set(ev.pointerId,pos(ev));
@@ -421,24 +425,7 @@ $('imageFile').onchange=async ev=>{
 }
 $('delete').onclick=()=>{if(selected>=0&&!elements[selected]?.locked){addHistory();elements.splice(selected,1);selected=-1;refreshSelectedLabel();updateImageControls();draw()}};
 $('clear').onclick=()=>{addHistory();elements=[];selected=-1;refreshSelectedLabel();updateImageControls();draw()};$('undo').onclick=undo;$('redo').onclick=redo;
-document.addEventListener('keydown',event=>{
- if(event.defaultPrevented||event.altKey||event.target?.closest?.('input,textarea,select,[contenteditable="true"]')||document.activeElement?.isContentEditable)return;
- const key=event.key.toLowerCase(),mod=event.ctrlKey||event.metaKey;
- if(mod&&key==='z'){event.preventDefault();event.shiftKey?redo():undo();return}
- if(mod&&key==='y'){event.preventDefault();redo();return}
- if(mod)return;
- const layer=elements[selected];
- if(!layer||layer.locked)return;
- if(key==='delete'||key==='backspace'){event.preventDefault();$('delete').click();return}
- const moves={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]};
- const delta=moves[key];if(!delta)return;
- event.preventDefault();
- if(!event.repeat)addHistory();
- // Normalized coordinates; 0.1 cm is 1 mm in the current document.
- layer.x=Math.max(0,Math.min(1,(Number(layer.x)||0)+delta[0]*.1/documentWidth));
- layer.y=Math.max(0,Math.min(1,(Number(layer.y)||0)+delta[1]*.1/documentHeight));
- draw();
-});
+
 
 $('rotationDeg').addEventListener('input',e=>setPrintRotation(e.target.value));
 $('rotationReset').onclick=()=>setPrintRotation(DEFAULT_PRINT_ROTATION_DEG);
@@ -558,15 +545,23 @@ function renderToExportCanvas(mode='normal'){
   if(dpi<300)notify('Para evitar cierres, Android exportará a '+dpi+' ppp. El tamaño físico se conserva.');
   return completed;
 }
-function refreshIndividualPreview(){
-  const preview=$('mirrorPreview');if(!preview)return;
-  const w=400,h=Math.max(75,Math.min(360,Math.round(w*(Number($('heightCm').value)||9)/(Number($('widthCm').value)||20))));
-  const source=document.createElement('canvas');source.width=w;source.height=h;
+function refreshIndividualPreview({force=false}={}){
+ const preview=$('mirrorPreview'),mirror=getMirrorMode()==='espejo';
+ $('mirrorModeStatus').textContent=mirror?'ESPEJO ACTIVADO · reflejo real de todos los píxeles':'NORMAL · sin espejo';
+ if(!force&&($('panel-print').hidden||$('toolsDock').inert||dragging||resizing||pinchGesture))return;
+ const w=400,h=Math.max(75,Math.min(360,Math.round(w*(Number($('heightCm').value)||9)/(Number($('widthCm').value)||20))));
+ const source=document.createElement('canvas');source.width=w;source.height=h;
+ try{
   paintDesign(source.getContext('2d'),w,h);
-  const result=getMirrorMode()==='espejo'?mirrorFinishedImage(source):source;
   preview.width=w;preview.height=h;
-  preview.getContext('2d').drawImage(result,0,0);
-  $('mirrorModeStatus').textContent=getMirrorMode()==='espejo'?'ESPEJO ACTIVADO · reflejo real de todos los píxeles':'NORMAL · sin espejo';
+  const target=preview.getContext('2d');
+  if(!target)return;
+  target.save();
+  try{
+   if(mirror){target.translate(w,0);target.scale(-1,1)}
+   target.drawImage(source,0,0);
+  }finally{target.restore()}
+ }finally{source.width=source.height=1}
 }
 
 // Exportaciones a escala física exacta. Canvas.toBlob() sin metadatos
@@ -632,7 +627,7 @@ async function pdfAtPhysicalSize(canvas,wCm,hCm){
   return new Blob(parts,{type:'application/pdf'});
 }
 let exportBusy=false;
-const exportButtons=()=>['exportPrint','exportJpg','exportPDF'].map($).filter(Boolean);
+const exportButtons=()=>['exportPrint','exportJpg','exportPDF','exportSVG','exportCutSVG'].map($).filter(Boolean);
 async function withPrintExport(run){
  if(exportBusy)return;
  exportBusy=true;const buttons=exportButtons(),previous=buttons.map(b=>b.disabled);
@@ -641,9 +636,8 @@ async function withPrintExport(run){
 }
 $('exportPrint').onclick=()=>withPrintExport(async()=>{
   let canvas=null;
-  try{const {w,h}=cmPrint(),zoneTag=zoneSuffix();canvas=renderToExportCanvas(getMirrorMode());const blob=await canvasBlob(canvas,'image/png');
-    const dpi=printDpi();
-    if(await saveBlob(pngWithDpi(await blob.arrayBuffer(),dpi),`impresion_${w}x${h}cm_${getMirrorMode()}${zoneTag}_${dpi}ppp.png`)) notify(`PNG guardado: ${w} × ${h} cm a ${dpi} ppp (${canvas.width} × ${canvas.height} píxeles).`);
+  try{const {w,h}=cmPrint(),zoneTag=zoneSuffix(),mirror=getMirrorMode(),dpi=printDpi();canvas=renderToExportCanvas(mirror);const blob=await canvasBlob(canvas,'image/png');
+    if(await saveBlob(pngWithDpi(await blob.arrayBuffer(),dpi),`impresion_${w}x${h}cm_${mirror}${zoneTag}_${dpi}ppp.png`)) notify(`PNG guardado: ${w} × ${h} cm a ${dpi} ppp (${canvas.width} × ${canvas.height} píxeles).`);
   }catch(e){notify('Error PNG: '+e.message)}
   finally{if(canvas)canvas.width=canvas.height=1}
 });
@@ -733,7 +727,7 @@ function focusPrintEdge(edge){
 
 function init3D(){textileMaps=createTextileMaps(THREE);const node=$('viewer');scene=new THREE.Scene();scene.background=new THREE.Color('#17253a');camera=new THREE.PerspectiveCamera(40,Math.max(1,node.clientWidth)/Math.max(1,node.clientHeight),.1,100);camera.position.set(0,1,5.7);renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(Math.max(1,node.clientWidth),Math.max(1,node.clientHeight));node.appendChild(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',ev=>{ev.preventDefault();notify('Se interrumpió el motor gráfico. Puedes recargar la página después de guardar tu proyecto.');});renderer.domElement.addEventListener('webglcontextrestored',()=>{requestAnimationFrame(()=>resync3D());});controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=2.5;controls.maxDistance=11;controls.addEventListener('change',()=>{if(!recording&&!photoBusy&&scene&&editorMode==='product')renderer.render(scene,camera)});scene.add(new THREE.HemisphereLight(0xffffff,0x65738a,2));let light=new THREE.DirectionalLight(0xffffff,2.8);light.position.set(2,4,5);scene.add(light);let light2=new THREE.DirectionalLight(0xffffff,1);light2.position.set(-3,2,-4);scene.add(light2);texture=new THREE.CanvasTexture(textureCanvas);texture.colorSpace=THREE?.SRGBColorSpace;texture.wrapS=THREE.ClampToEdgeWrapping;texture.wrapT=THREE.ClampToEdgeWrapping;texture.flipY=true;texture.needsUpdate=true;if(editorMode==='product')buildModel();else $('profileStatus').dataset.state='ready';function animate(){animRequest=requestAnimationFrame(animate);if(!recording&&!photoBusy&&editorMode==='product')controls.update()}animate();const resize=()=>{if(recording||photoBusy)return;const w=node.clientWidth,h=node.clientHeight;if(w<1||h<1)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.render(scene,camera)};resizeViewer=resize;typeof ResizeObserver==='function'?new ResizeObserver(resize).observe(node):window.addEventListener('resize',resize)}
 async function loadProductGLB(profile,root,bodyMaterial,printMaterial){
- try{const {GLTFLoader}=await import('./vendor/GLTFLoader.js?v=fep-881099a5906b68b4');const loader=new GLTFLoader();let gltf;try{gltf=await deadline(loader.loadAsync(profile.url),15000,'No respondió el modelo GLB')}catch(error){if(!profile.gltfURL)throw error;gltf=await deadline(loader.loadAsync(profile.gltfURL),15000,'No respondió el modelo glTF de respaldo')}
+ try{const {GLTFLoader}=await import('./vendor/GLTFLoader.js?v=fep-cabb124d5258d325');const loader=new GLTFLoader();let gltf;try{gltf=await deadline(loader.loadAsync(profile.url),15000,'No respondió el modelo GLB')}catch(error){if(!profile.gltfURL)throw error;gltf=await deadline(loader.loadAsync(profile.gltfURL),15000,'No respondió el modelo glTF de respaldo')}
   if(root!==modelRoot){gltf.scene.traverse(o=>{o.geometry?.dispose();if(o.material)for(const m of(Array.isArray(o.material)?o.material:[o.material]))m.dispose()});bodyMaterial.dispose();printMaterial.dispose();return}
   gltf.scene.scale.setScalar(profile.worldScale);printMaterial.map=texture;printMaterial.needsUpdate=true;let printMeshes=0;
   gltf.scene.traverse(mesh=>{if(!mesh.isMesh)return;const old=mesh.material;if(profile.multiZone){const def=zonesFor(profile.id).find(z=>z.mesh===mesh.name);mesh.material=textileMaps.material(profile.id,def?.id,$('productColor').value,mesh.name);const v=PRODUCT_VARIANTS[materialVariant];if(materialVariant!=='original'){mesh.material.roughness=v.roughness;mesh.material.metalness=v.metalness}if(def)printMeshes++;}else if(mesh.name===profile.printMesh){printMeshes++;mesh.material=printMaterial;mesh.scale.set(Math.min(1,documentWidth/profile.printCm[0]),Math.min(1,documentHeight/profile.printCm[1]),1)}else mesh.material=bodyMaterial;for(const material of(Array.isArray(old)?old:[old]))material.dispose()});
@@ -956,16 +950,15 @@ $('viewerBackground').addEventListener('change',e=>{if(scene)scene.background=ne
 $('showGuides').addEventListener('change',()=>{preferredGuides=$('showGuides').checked;buildModel()});
 $('exportJpg').addEventListener('click',()=>withPrintExport(async()=>{
   let c=null,output=null;
-  try{const {w,h}=cmPrint(),zoneTag=zoneSuffix();c=renderToExportCanvas(getMirrorMode());output=zoneProduct?whiteCanvas(c):c;const raw=await canvasBlob(output,'image/jpeg',.97);
-    const dpi=printDpi();
-    if(await saveBlob(jpegWithDpi(await raw.arrayBuffer(),dpi),`impresion_${w}x${h}cm_${getMirrorMode()}${zoneTag}_${dpi}ppp.jpg`)) notify(`JPEG guardado: ${w} × ${h} cm a ${dpi} ppp (${c.width} × ${c.height} píxeles).`);
+  try{const {w,h}=cmPrint(),zoneTag=zoneSuffix(),mirror=getMirrorMode(),dpi=printDpi();c=renderToExportCanvas(mirror);output=zoneProduct?whiteCanvas(c):c;const raw=await canvasBlob(output,'image/jpeg',.97);
+    if(await saveBlob(jpegWithDpi(await raw.arrayBuffer(),dpi),`impresion_${w}x${h}cm_${mirror}${zoneTag}_${dpi}ppp.jpg`)) notify(`JPEG guardado: ${w} × ${h} cm a ${dpi} ppp (${c.width} × ${c.height} píxeles).`);
   }catch(e){notify('Error JPEG: '+e.message)}
   finally{if(output&&output!==c)output.width=output.height=1;if(c)c.width=c.height=1}
 }));
 $('exportPDF').addEventListener('click',()=>withPrintExport(async()=>{
   let c=null;
-  try{const {w,h}=cmPrint(),zoneTag=zoneSuffix();c=renderToExportCanvas(getMirrorMode());
-    if(await saveBlob(await pdfAtPhysicalSize(c,w,h),`impresion_${w}x${h}cm_${getMirrorMode()}${zoneTag}_escala-real.pdf`)) notify(`PDF guardado con página de ${w} × ${h} cm. Imprimir al 100 %, sin ajustar a página.`);
+  try{const {w,h}=cmPrint(),zoneTag=zoneSuffix(),mirror=getMirrorMode();c=renderToExportCanvas(mirror);
+    if(await saveBlob(await pdfAtPhysicalSize(c,w,h),`impresion_${w}x${h}cm_${mirror}${zoneTag}_escala-real.pdf`)) notify(`PDF guardado con página de ${w} × ${h} cm. Imprimir al 100 %, sin ajustar a página.`);
   }catch(e){notify('Error PDF: '+e.message)}
   finally{if(c)c.width=c.height=1}
 }));
@@ -1075,9 +1068,9 @@ function update3DControls(){syncZoneUI();for(const id of ['exportMockup','export
 // API interna de impresión: la plancha recibe el arte limpio y los codificadores de 300 ppp.
 let savedMirrorMode;try{savedMirrorMode=localStorage.getItem('estudio-mirror-mode')}catch{}
 $('mirrorModeIndividual').checked=savedMirrorMode!=='normal' && savedMirrorMode!=='none';
-$('mirrorModeIndividual').addEventListener('change',()=>{try{localStorage.setItem('estudio-mirror-mode',getMirrorMode())}catch{}refreshIndividualPreview()});
-$('refreshMirrorPreview').onclick=refreshIndividualPreview;
-requestAnimationFrame(refreshIndividualPreview);
+$('mirrorModeIndividual').addEventListener('change',()=>{try{localStorage.setItem('estudio-mirror-mode',getMirrorMode())}catch{}refreshIndividualPreview({force:true})});
+$('refreshMirrorPreview').onclick=()=>refreshIndividualPreview({force:true});
+$('panel-print').addEventListener('fep-tool-open',()=>refreshIndividualPreview());
 window.__estudioPrintAPI={renderZoneCanvas, renderToExportCanvas, cmPrint, pngWithDpi, jpegWithDpi, pdfAtPhysicalSize, saveBlob};
 
 for(const id of ['delete','applyText','quickCenter','quickContain','quickCover']){
@@ -1193,7 +1186,7 @@ try{
   document.addEventListener('pointerup',()=>queueMicrotask(queueAutosave));
 
  const initialDocument=cleanDocument(projectSnapshot());initialDocument.elements=[];delete initialDocument.productZones;delete initialDocument.zoneSchema;delete initialDocument.freeDocument;
- const transition=async(fn)=>{if(recording||photoBusy||zoneBusy)throw Error('Termina o cancela la exportación antes de cambiar de proyecto');if(projectSwitchBusy)throw Error('Espera al cambio de proyecto');projectSwitchBusy=true;recovering=true;++importGeneration;const controls=[...document.querySelectorAll('button,input,select')].filter(n=>!n.closest('#projectsDialog')).map(n=>[n,n.disabled]);controls.forEach(([n])=>n.disabled=true);try{if(projectSession.id&&!projectRecoveryError&&!await autosave.flush())throw Error('No se pudo guardar el proyecto actual. Exporta un respaldo antes de cambiar');autosave.cancel();return await fn()}finally{resetSaveFingerprint();recovering=false;projectSwitchBusy=false;controls.forEach(([n,v])=>n.disabled=v)}};
+ const transition=async(fn)=>{if(recording||photoBusy||zoneBusy||exportBusy||window.__fepSheetAPI?.busy)throw Error('Termina o cancela la exportación antes de cambiar de proyecto');if(projectSwitchBusy)throw Error('Espera al cambio de proyecto');projectSwitchBusy=true;recovering=true;++importGeneration;const controls=[...document.querySelectorAll('button,input,select')].filter(n=>!n.closest('#projectsDialog')).map(n=>[n,n.disabled]);controls.forEach(([n])=>n.disabled=true);try{if(projectSession.id&&!projectRecoveryError&&!await autosave.flush())throw Error('No se pudo guardar el proyecto actual. Exporta un respaldo antes de cambiar');autosave.cancel();return await fn()}finally{resetSaveFingerprint();recovering=false;projectSwitchBusy=false;controls.forEach(([n,v])=>n.disabled=v)}};
  const localOperation=createLocalOperation();
  const prepare=async(raw,options)=>{const p=await prepareProject(raw,options);if(allProjectLayers(p.data).some(e=>e.type==='sticker'))await stickerReady;return p};
  const applyActivated=async(prepared,id,revision)=>{await projectSession.activate(id,revision);try{applyPreparedProject(prepared);projectRecoveryError=false}catch(error){projectRecoveryError=true;showSaveStatus('error',error);throw Error('No se pudo presentar el proyecto. El guardado local se conserva; vuelve a abrirlo. '+error.message)}};
@@ -1273,7 +1266,7 @@ function deadline(promise,ms,message){let timer;return Promise.race([promise,new
 
 async function loadStickers(){
  try{
-  const [catalog,geometry]=await Promise.all([import('./src/stickers.js?v=fep-881099a5906b68b4'),import('./src/sticker-renderer.js?v=fep-881099a5906b68b4')]);stickerGeometry=geometry;stickerPainter=geometry.paintSticker;const uiModule=await import('./src/sticker-controls.js?v=fep-881099a5906b68b4');
+  const [catalog,geometry]=await Promise.all([import('./src/stickers.js?v=fep-cabb124d5258d325'),import('./src/sticker-renderer.js?v=fep-cabb124d5258d325')]);stickerGeometry=geometry;stickerPainter=geometry.paintSticker;const uiModule=await import('./src/sticker-controls.js?v=fep-cabb124d5258d325');
   stickerController=uiModule.createStickerControls({selected:()=>elements[selected],dimensions:cmPrint,busy:()=>recovering,notify,insert:definition=>{
    if(recovering)return;if(elements.length>=500){notify('Máximo 500 capas');return}
    const layer={type:'sticker',stickerId:definition.id,stickerName:definition.name,x:.5,y:.5,...initialLayerSize(.28,.75),color:'#e6eef9',outlineColor:'#52697e',outlineWidth:definition.shapes[0].stroke?1.5:0,rotation:0,flipX:false,flipY:false,shadow:false,...(definition.textBox?{label:{text:'',size:14,color:'#172b4d'}}:{})};validateStickerLayer(layer);addHistory();elements.push(layer);selected=elements.length-1;loadSelectedTextIntoInputs();updateImageControls();draw();requestAnimationFrame(()=>resync3D({resetView:true,selectedObject:true}));notify('Sticker añadido: '+definition.name)
@@ -1283,10 +1276,31 @@ async function loadStickers(){
 }
 
 // Called by the explicit offline update button, after durable local persistence.
-window.__fepFlushForUpdate=()=>recording||photoBusy||zoneBusy||projectSwitchBusy||projectRecoveryError||!autosave?Promise.resolve(false):projectSession.id?autosave.flush():Promise.resolve(true);
+window.__fepFlushForUpdate=()=>recording||photoBusy||zoneBusy||exportBusy||projectSwitchBusy||window.__fepSheetAPI?.busy||projectRecoveryError||!autosave?Promise.resolve(false):projectSession.id?autosave.flush():Promise.resolve(true);
 // P5 shell enhancements: preserve existing editor and project functions.
 initPremiumP5({get:$,ui,notify});
 initPremiumP6({get:$,notify});
 initPremiumP7({get:$,notify});
 initTextPresets({get:$});
 initIntegratedWorkspace({get:$,notify});
+
+document.addEventListener('keydown',event=>{
+ if(event.defaultPrevented||event.altKey||recovering||projectSwitchBusy||exportBusy||recording||photoBusy||zoneBusy||
+    document.querySelector('dialog[open]')||!$('sheetOverlay').hidden||event.target?.closest?.('input,textarea,select,[contenteditable="true"]')||document.activeElement?.isContentEditable)return;
+ const key=event.key.toLowerCase(),mod=event.ctrlKey||event.metaKey;
+ if(mod&&key==='z'){event.preventDefault();event.shiftKey?redo():undo();return}
+ if(mod&&key==='y'){event.preventDefault();redo();return}
+ if(mod)return;
+ const layer=elements[selected];
+ if(!layer||layer.locked)return;
+ if(key==='delete'||key==='backspace'){event.preventDefault();$('delete').click();return}
+ if(layer.type==='glitter')return;
+ const moves={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]};
+ const delta=moves[key];if(!delta)return;
+ event.preventDefault();
+ if(!event.repeat)addHistory();
+ // Normalized coordinates; 0.1 cm is 1 mm in the current document.
+ layer.x=Math.max(0,Math.min(1,(Number(layer.x)||0)+delta[0]*.1/documentWidth));
+ layer.y=Math.max(0,Math.min(1,(Number(layer.y)||0)+delta[1]*.1/documentHeight));
+ draw();
+});

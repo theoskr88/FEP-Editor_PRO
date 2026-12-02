@@ -2,7 +2,7 @@
 from pathlib import Path
 import re,hashlib,json
 root=Path(__file__).resolve().parents[1]
-files=[root/'index.html',root/'app.js',root/'plancha.js']+sorted(p for folder in ['src','vendor'] for p in (root/folder).rglob('*') if p.is_file())
+files=[root/'index.html',root/'app.js',root/'plancha.js']+sorted(p for folder in ['src','vendor'] for p in (root/folder).rglob('*') if p.is_file() and p.suffix.lower()!='.md')
 textfiles=[p for p in files if p.suffix in ['.html','.js','.css'] and p.parent.name!='vendor']
 pattern=r'(?:cierre-[ab]\d?-20261111|fep-[a-f0-9]{16}|FEP_BUILD_TOKEN)'
 canonical={p:re.sub(pattern,'FEP_BUILD_TOKEN',p.read_text()) for p in textfiles}

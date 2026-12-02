@@ -67,7 +67,7 @@ test('RC1 uses approved-only splash and displays real print resolution',()=>{
  assert(!native.includes('png_bytes(512)'));
  assert(native.includes('Falta el logotipo oficial'));
  assert(html.includes('brand-mark"><img src="./src/brand/logo-fep-editor-pro.png"'));
- assert(sheet.includes("const actualPpp=sheetDpi(w,h)"));
+ assert(sheet.includes("actualPpp=sheetDpi(w,h)"));
  assert(sheet.includes("el('sheetPng').textContent"));
  assert(sheet.includes("el('sheetJpg').textContent"));
 });

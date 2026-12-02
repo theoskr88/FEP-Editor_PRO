@@ -1,4 +1,4 @@
-import {normalizeProject} from './project.js?v=fep-881099a5906b68b4';
+import {normalizeProject} from './project.js?v=fep-cabb124d5258d325';
 // Local repository. The interface is independent of the DOM and can be backed by a native filesystem.
 export const cleanDocument=value=>JSON.parse(JSON.stringify(value,(key,value)=>key==='img'?undefined:value));
 export function projectName(value){const name=String(value||'Sin título').trim().replace(/[\u0000-\u001f]/g,'').slice(0,100);return name||'Sin título'}

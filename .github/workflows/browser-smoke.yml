@@ -4,11 +4,14 @@ on:
   push:
     branches:
       - desarrollo/fep-editor-pro-premium-final
+      - release/rc2-premium-estable
     paths:
       - '.github/workflows/browser-smoke.yml'
       - 'app.js'
       - 'index.html'
       - 'plancha.js'
+      - 'sw.js'
+      - 'offline-manifest.json'
       - 'src/**'
       - 'vendor/**'
       - 'tests/**'
@@ -42,6 +45,7 @@ jobs:
           export FEP_CHROMIUM="$(node --input-type=module -e "import {chromium} from 'playwright-core';process.stdout.write(chromium.executablePath())")"
           test -x "$FEP_CHROMIUM"
           npm run test:regressions
+          node tests/rc2-browser.mjs
       - name: Upload browser evidence and screenshots
         if: always()
         uses: actions/upload-artifact@v4

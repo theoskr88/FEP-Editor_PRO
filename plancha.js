@@ -1,14 +1,13 @@
-import {packSheets,printQuality,printSettings,readPrintDpi,PRINT_LIMITS} from './src/print-layout.js?v=fep-881099a5906b68b4';
-import {pdfPrintJob} from './src/print-pdf.js?v=fep-881099a5906b68b4';
-import {imageInfo} from './src/assets.js?v=fep-881099a5906b68b4';
+import {safePrintDpi} from './src/premium-p4.js?v=fep-cabb124d5258d325';
+import {packSheets,printQuality,printSettings,readPrintDpi,PRINT_LIMITS} from './src/print-layout.js?v=fep-cabb124d5258d325';
+import {pdfPrintJob} from './src/print-pdf.js?v=fep-cabb124d5258d325';
+import {imageInfo} from './src/assets.js?v=fep-cabb124d5258d325';
 /* Plancha de impresión — V0.9.0, independiente del visor 3D. */
 const el=id=>document.getElementById(id);
 const sheetPixelLimit=()=>window.FEP_NATIVE?.isNative?4_000_000:40_000_000;
 const maxImagePixels=()=>window.FEP_NATIVE?.isNative?16_000_000:PRINT_LIMITS.totalImagePixels;
 function sheetDpi(w,h){
- const pixelsAt300=w*h/(2.54*2.54)*90000;
- let dpi=Math.min(300,Math.floor(300*Math.sqrt(sheetPixelLimit()/pixelsAt300)));
- while(dpi>0&&Math.round(w/2.54*dpi)*Math.round(h/2.54*dpi)>sheetPixelLimit())dpi--;
+ const dpi=safePrintDpi(w,h,sheetPixelLimit());
  if(dpi<90)throw Error('La hoja supera el límite seguro de exportación en este dispositivo');
  return dpi;
 }
@@ -24,8 +23,8 @@ function photo(blob,name,w,h){return new Promise((resolve,reject)=>{
  im.onload=()=>resolve({img:im,url,name,x:0,y:0,w,h,page:currentPage,id:++objectCount});
  im.onerror=()=>{URL.revokeObjectURL(url);reject(Error('No se pudo abrir la imagen'))};im.src=url;
 });}
-function findSpace(item){const settings=printSettings(dims()),{margin,pad,gap,w,h}=settings;
- const others=items.filter(i=>i!==item&&(i.page||0)===currentPage);const xs=[margin+pad,...others.map(v=>v.x+v.w+2*pad+gap)],ys=[margin+pad,...others.map(v=>v.y+v.h+2*pad+gap)];
+function findSpace(item,existing=items){const settings=printSettings(dims()),{margin,pad,gap,w,h}=settings;
+ const others=existing.filter(i=>i!==item&&(i.page||0)===currentPage);const xs=[margin+pad,...others.map(v=>v.x+v.w+2*pad+gap)],ys=[margin+pad,...others.map(v=>v.y+v.h+2*pad+gap)];
  for(const y of ys.sort((a,b)=>a-b))for(const x of xs.sort((a,b)=>a-b)){if(x+item.w+pad>w-margin+1e-6||y+item.h+pad>h-margin+1e-6)continue;const v={...item,x,y,page:currentPage};if(!printQuality([...others,v],settings).errors.length)return{x,y}}
  return{x:margin+pad,y:h+pad};}
 function selectItem(i){selected=i;const item=items[i];el('sheetSelectedName').textContent=item?item.name:'Ninguna';
@@ -48,30 +47,33 @@ function paint(out,drawSelection=false,page=currentPage){const {w,h,margin,bleed
 }
 function draw(){const {w,h}=dims();try{printSettings(dims())}catch(e){msg(e.message,true);el('sheetQuality').textContent=e.message;el('sheetQualityPanel').querySelector('summary').textContent='Verificación · error de medidas';return;}const pages=Math.max(1,...items.map(v=>(v.page||0)+1));currentPage=Math.min(currentPage,pages-1);const pageSelect=el('sheetPage');pageSelect.replaceChildren(...Array.from({length:pages},(_,i)=>new Option(`Hoja ${i+1} de ${pages}`,i)));pageSelect.value=currentPage;
  const max=950;previewScale=Math.min(max/w,max/h);preview.width=Math.max(1,Math.round(w*previewScale));preview.height=Math.max(1,Math.round(h*previewScale));paint(pc,true);
- const actualPpp=sheetDpi(w,h);
- el('sheetPng').textContent='PNG · '+actualPpp+' ppp'+(actualPpp<300?' (adaptado)':'');
- el('sheetJpg').textContent='JPEG · '+actualPpp+' ppp'+(actualPpp<300?' (adaptado)':'');
- el('sheetDimensions').textContent=`${fmt(w)} × ${fmt(h)} cm · ${items.length} pieza(s) · exportación ${actualPpp} ppp${actualPpp<300?' (límite de memoria del dispositivo)':''}`;const quality=printQuality(items,dims());el('sheetQualityPanel').querySelector('summary').textContent=`Verificación · ${quality.errors.length} error(es) · ${quality.warnings.length} aviso(s)`;el('sheetQualityPanel').dataset.state=quality.errors.length?'error':quality.warnings.length?'warning':'ready';el('sheetQuality').replaceChildren(...[...quality.errors,...quality.warnings].slice(0,30).map(text=>{const n=document.createElement('p');n.textContent=text;return n}));if(!quality.errors.length&&!quality.warnings.length)el('sheetQuality').textContent='Medidas y separación correctas · resolución de origen ≥ 300 ppp.';
+ let actualPpp;
+ try{actualPpp=sheetDpi(w,h)}catch(error){msg(error.message,true)}
+ el('sheetPng').textContent=actualPpp?'PNG · '+actualPpp+' ppp'+(actualPpp<300?' (adaptado)':''):'PNG';
+ el('sheetJpg').textContent=actualPpp?'JPEG · '+actualPpp+' ppp'+(actualPpp<300?' (adaptado)':''):'JPEG';
+ el('sheetDimensions').textContent=`${fmt(w)} × ${fmt(h)} cm · ${items.length} pieza(s) · ${actualPpp?'exportación '+actualPpp+' ppp'+(actualPpp<300?' (límite de memoria del dispositivo)':''):'exportación no disponible a este tamaño'}`;const quality=printQuality(items,dims());el('sheetQualityPanel').querySelector('summary').textContent=`Verificación · ${quality.errors.length} error(es) · ${quality.warnings.length} aviso(s)`;el('sheetQualityPanel').dataset.state=quality.errors.length?'error':quality.warnings.length?'warning':'ready';el('sheetQuality').replaceChildren(...[...quality.errors,...quality.warnings].slice(0,30).map(text=>{const n=document.createElement('p');n.textContent=text;return n}));if(!quality.errors.length&&!quality.warnings.length)el('sheetQuality').textContent='Medidas y separación correctas · resolución de origen ≥ 300 ppp.';
 }
 function checkExport(){const quality=printQuality(items,dims());if(quality.errors.length){msg(quality.errors[0],true);return false}return true}
 function fullCanvas(page=currentPage){
  const {w,h}=printSettings(dims()),dpi=sheetDpi(w,h),W=Math.round(w/2.54*dpi),H=Math.round(h/2.54*dpi);
  if(W*H>sheetPixelLimit())throw Error('La hoja supera el límite seguro de píxeles del dispositivo');
- const normal=document.createElement('canvas');normal.width=W;normal.height=H;
- try {
-  const ctx=normal.getContext('2d',{willReadFrequently:true});
+ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ let reflected;
+ try{
+  const ctx=canvas.getContext('2d');
   if(!ctx)throw Error('No se pudo preparar el lienzo de impresión');
   paint(ctx,false,page);
-  if(!el('sheetMirrorMode').checked)return {canvas:normal,dpi};
-  const reflected=document.createElement('canvas');reflected.width=W;reflected.height=H;
-  try {
-   const x=reflected.getContext('2d',{willReadFrequently:true});
-   if(!x)throw Error('No se pudo preparar el espejo de impresión');
-   x.translate(W,0);x.scale(-1,1);x.drawImage(normal,0,0);
-   return {canvas:reflected,dpi};
-  }catch(e){reflected.width=reflected.height=1;throw e}
- }finally{
-  if(el('sheetMirrorMode').checked)normal.width=normal.height=1;
+  if(!el('sheetMirrorMode').checked)return {canvas,dpi};
+  reflected=document.createElement('canvas');reflected.width=W;reflected.height=H;
+  const mirror=reflected.getContext('2d');
+  if(!mirror)throw Error('No se pudo preparar el espejo de impresión');
+  mirror.translate(W,0);mirror.scale(-1,1);mirror.drawImage(canvas,0,0);
+  canvas.width=canvas.height=1;
+  return {canvas:reflected,dpi};
+ }catch(error){
+  if(reflected)reflected.width=reflected.height=1;
+  canvas.width=canvas.height=1;
+  throw error;
  }
 }
 function download(blob,name){
@@ -118,13 +120,48 @@ async function exportFile(type){
  }catch(e){msg('No se pudo exportar: '+e.message,true)}
  finally{if(c)c.width=c.height=1;exportBusy=false;setExportButtons(false)}
 }
-function setExportButtons(busy){if(busy){disabledBefore=[...el('sheetOverlay').querySelectorAll('input,select,button')].map(node=>[node,node.disabled]);for(const [node]of disabledBefore)node.disabled=true}else{for(const [node,disabled]of disabledBefore)node.disabled=disabled;disabledBefore=[]}}
+function setExportButtons(busy){
+ if(busy){
+  drag=null;
+  disabledBefore=[...el('sheetOverlay').querySelectorAll('input,select,button')].map(node=>[node,node.disabled]);
+  for(const [node]of disabledBefore)node.disabled=true;
+ }else{
+  for(const [node,disabled]of disabledBefore)node.disabled=disabled;
+  disabledBefore=[];
+  for(const id of ['sheetX','sheetY','sheetW','sheetH','sheetDuplicate','sheetCopiesAdd','sheetRotate','sheetRemove'])el(id).disabled=selected<0;
+ }
+}
+async function withSheetImport(run){
+ if(exportBusy)return;
+ exportBusy=true;setExportButtons(true);
+ try{await run()}catch(error){msg(error.message,true)}
+ finally{exportBusy=false;setExportButtons(false)}
+}
+async function encodeArtwork(canvas){
+ try{return await blob(canvas,'image/png')}
+ finally{canvas.width=canvas.height=1}
+}
 async function addExternal(file){if(file.size>25*1024*1024)throw Error('El archivo supera 25 MB');const bytes=await file.arrayBuffer(),info=imageInfo(bytes,{side:11812,pixels:PRINT_LIMITS.pixels});if(info.type!==file.type)throw Error('El contenido de la imagen no coincide con su formato');const unique=new Map(items.map(v=>[v.url,v.img.naturalWidth*v.img.naturalHeight]));if([...unique.values()].reduce((a,b)=>a+b,0)+info.pixels>maxImagePixels())throw Error('El trabajo supera el límite seguro de imágenes');const declared=readPrintDpi(bytes,file.type),dpi=declared||{x:300,y:300};
  const obj=await photo(file,file.name,info.width/dpi.x*2.54,info.height/dpi.y*2.54);obj.assumedDpi=!declared;if(obj.img.naturalWidth===info.height&&obj.img.naturalHeight===info.width&&info.width!==info.height)[obj.w,obj.h]=[obj.h,obj.w];addItem(obj);if(obj.assumedDpi)msg('Imagen sin resolución física declarada: se asumieron 300 ppp. Verifica sus cm.',true);}
 // Un arte actual se incorpora directamente desde el editor original y conserva tamaño físico.
-el('sheetAddCurrent').onclick=async()=>{try{const api=window.__estudioPrintAPI;if(!api)throw Error('Aún no está listo el editor');const {w,h}=api.cmPrint();const art=api.renderToExportCanvas();const b=await blob(art,'image/png');const item=await photo(b,`Diseño actual ${w} × ${h} cm`,w,h);item.adaptiveDpi=window.FEP_NATIVE?.isNative&&Math.min(item.img.naturalWidth/w,item.img.naturalHeight/h)*2.54<299.5;addItem(item);}catch(e){msg(e.message,true)}};
+el('sheetAddCurrent').onclick=()=>withSheetImport(async()=>{
+ const api=window.__estudioPrintAPI;
+ if(!api)throw Error('Aún no está listo el editor');
+ const {w,h}=api.cmPrint(),png=await encodeArtwork(api.renderToExportCanvas());
+ const item=await photo(png,`Diseño actual ${w} × ${h} cm`,w,h);
+ item.adaptiveDpi=window.FEP_NATIVE?.isNative&&Math.min(item.img.naturalWidth/w,item.img.naturalHeight/h)*2.54<299.5;
+ addItem(item);
+});
 el('sheetImport').onclick=()=>el('sheetImportInput').click();
-el('sheetImportInput').onchange=async e=>{for(const f of e.target.files||[]){if(!['image/png','image/jpeg'].includes(f.type)){msg('Solo se admiten PNG y JPEG',true);continue}try{await addExternal(f)}catch(err){msg(err.message,true)}}e.target.value=''};
+el('sheetImportInput').onchange=e=>{
+ const files=Array.from(e.target.files||[]);e.target.value='';
+ return withSheetImport(async()=>{
+  for(const file of files){
+   if(!['image/png','image/jpeg'].includes(file.type)){msg('Solo se admiten PNG y JPEG',true);continue}
+   try{await addExternal(file)}catch(error){msg(error.message,true)}
+  }
+ });
+};
 el('openPrintSheet').onclick=()=>{el('sheetOverlay').hidden=false;document.body.style.overflow='hidden';draw()};
 el('sheetClose').onclick=()=>{el('sheetOverlay').hidden=true;document.body.style.overflow='';};
 el('sheetPaper').onchange=()=>{const v=el('sheetPaper').value;if(v!=='Personalizado'){let [w,h]=presets[v];if(el('sheetOrientation').value==='landscape')[w,h]=[h,w];el('sheetPageW').value=w;el('sheetPageH').value=h;}draw()};
@@ -144,15 +181,60 @@ preview.addEventListener('pointerup',()=>drag=null);preview.addEventListener('po
 el('sheetPng').onclick=()=>exportFile('png');el('sheetJpg').onclick=()=>exportFile('jpg');el('sheetPdf').onclick=()=>exportFile('pdf');el('sheetPdfJob').onclick=()=>exportFile('job');
 // Compatibilidad: el navegador negocia con impresoras disponibles en el dispositivo.
 // No es posible seleccionar una impresora USB/Wi-Fi directamente desde un sitio público.
-el('sheetPrint').onclick=async()=>{if(!checkExport())return;
- const popup=window.open('','_blank');if(!popup){msg('El navegador bloqueó la ventana de impresión; habilita ventanas emergentes.',true);return;}
- try{const {canvas:c,dpi}=fullCanvas(),{w,h}=dims(),data=c.toDataURL('image/png');c.width=c.height=1;
- popup.document.open();popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Plancha ${w} x ${h} cm</title><style>@page{size:${w}cm ${h}cm;margin:0}html,body{margin:0;padding:0;width:${w}cm;height:${h}cm}img{display:block;width:${w}cm;height:${h}cm;max-width:none;max-height:none}@media screen{body{background:#ddd;padding:15px}img{box-shadow:0 0 12px #666}}</style></head><body><img id="printImage" src="${data}" alt="Plancha lista para imprimir"><script>const img=document.getElementById('printImage');img.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`);popup.document.close();msg('Se abrió el diálogo de impresión. Selecciona impresora, tamaño de hoja y escala 100 %.');
- }catch(e){popup.close();msg('No se pudo preparar la impresión: '+e.message,true)}
+el('sheetPrint').onclick=async()=>{
+ if(exportBusy||!checkExport())return;
+ if(window.FEP_NATIVE?.isNative)return exportFile('job');
+ const popup=window.open('','_blank');
+ if(!popup){msg('El navegador bloqueó la ventana de impresión; habilita ventanas emergentes.',true);return}
+ exportBusy=true;setExportButtons(true);
+ try{
+  const {w,h}=dims();
+  const png=await encodeArtwork(fullCanvas().canvas);
+  if(popup.closed){msg('Se cerró la ventana de impresión.',true);return}
+  popup.document.open();
+  popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Plancha ${w} x ${h} cm</title><style>@page{size:${w}cm ${h}cm;margin:0}html,body{margin:0;padding:0;width:${w}cm;height:${h}cm}img{display:block;width:${w}cm;height:${h}cm;max-width:none;max-height:none}@media screen{body{background:#ddd;padding:15px}img{box-shadow:0 0 12px #666}}</style></head><body><img alt="Plancha lista para imprimir"></body></html>`);
+  popup.document.close();
+  const image=popup.document.querySelector('img');
+  image.src=popup.URL.createObjectURL(png);
+  await image.decode();
+  if(popup.closed){msg('Se cerró la ventana de impresión.',true);return}
+  popup.print();
+  msg('Selecciona impresora, tamaño de hoja y escala 100 %.');
+ }catch(error){popup.close();msg('No se pudo preparar la impresión: '+error.message,true)}
+ finally{exportBusy=false;setExportButtons(false)}
 };
 selectItem(-1);draw();
 
 el('sheetMirrorMode').checked=true;el('sheetMirrorMode').addEventListener('change',()=>msg('Espejo: '+(el('sheetMirrorMode').checked?'activado':'desactivado')+'. El lienzo sigue normal.'));
 
 // Atomic batch from independent editor zones. Artwork only; no scene pixels.
-window.__fepSheetAPI={async addZones(docs){if(exportBusy)throw Error('Espera a que termine la exportación');if(items.length+docs.length>PRINT_LIMITS.items)throw Error('Máximo 500 piezas');const unique=new Map(items.map(v=>[v.url,v.img.naturalWidth*v.img.naturalHeight])),pixels=docs.reduce((n,d)=>{const px=d.width*d.height/(2.54*2.54)*90000,limit=window.FEP_NATIVE?.isNative?4_000_000:40_000_000,dpi=Math.min(300,Math.floor(300*Math.sqrt(limit/px)));if(dpi<90)throw Error('La zona supera el límite seguro de exportación');return n+Math.round(d.width/2.54*dpi)*Math.round(d.height/2.54*dpi)},0);if([...unique.values()].reduce((a,b)=>a+b,0)+pixels>maxImagePixels())throw Error('El trabajo supera el límite seguro de imágenes');const prepared=[];exportBusy=true;setExportButtons(true);try{for(const doc of docs){const canvas=window.__estudioPrintAPI.renderZoneCanvas(doc),b=await blob(canvas,'image/png');canvas.width=canvas.height=1;const item=await photo(b,doc.name,doc.width,doc.height);item.adaptiveDpi=window.FEP_NATIVE?.isNative&&Math.min(item.img.naturalWidth/doc.width,item.img.naturalHeight/doc.height)*2.54<299.5;prepared.push(item)}for(const item of prepared){const p=findSpace(item);item.x=p.x;item.y=p.y;items.push(item)}selectItem(items.length-1);msg('Zonas incorporadas. Elige papel y ordena automáticamente.')}catch(e){for(const item of prepared)if(!items.includes(item))URL.revokeObjectURL(item.url);throw e}finally{exportBusy=false;setExportButtons(false)}}};
+window.__fepSheetAPI={get busy(){return exportBusy},async addZones(docs){
+ if(exportBusy)throw Error('Espera a que termine la operación de plancha');
+ if(items.length+docs.length>PRINT_LIMITS.items)throw Error('Máximo 500 piezas');
+ const unique=new Map(items.map(item=>[item.url,item.img.naturalWidth*item.img.naturalHeight]));
+ let pixels=[...unique.values()].reduce((total,value)=>total+value,0);
+ const prepared=[];
+ exportBusy=true;setExportButtons(true);
+ try{
+  for(const doc of docs){
+   const canvas=window.__estudioPrintAPI.renderZoneCanvas(doc);
+   pixels+=canvas.width*canvas.height;
+   if(pixels>maxImagePixels()){
+    canvas.width=canvas.height=1;
+    throw Error('El trabajo supera el límite seguro de imágenes');
+   }
+   const png=await encodeArtwork(canvas),item=await photo(png,doc.name,doc.width,doc.height);
+   prepared.push(item);
+   item.adaptiveDpi=window.FEP_NATIVE?.isNative&&Math.min(item.img.naturalWidth/doc.width,item.img.naturalHeight/doc.height)*2.54<299.5;
+   Object.assign(item,findSpace(item,[...items,...prepared]));
+  }
+ }catch(error){
+  for(const item of prepared)URL.revokeObjectURL(item.url);
+  throw error;
+ }finally{
+  exportBusy=false;setExportButtons(false);
+ }
+ items.push(...prepared);
+ selectItem(items.length-1);
+ msg('Zonas incorporadas. Elige papel y ordena automáticamente.');
+}};

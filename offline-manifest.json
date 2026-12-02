@@ -1,5 +1,5 @@
 {
-  "build": "fep-881099a5906b68b4",
+  "build": "fep-cabb124d5258d325",
   "legacy": {
     "fep-1a3de09befbf814e": {
       "build": "fep-1a3de09befbf814e",
@@ -768,15 +768,15 @@
   "files": [
     {
       "path": "app.js",
-      "sha256": "78d46c0d7f3e17b73d6a6be818cdec5ea4e03b4a8d9332caef7fbf2c26af89e1"
+      "sha256": "38c3b94eca960f9ff63dce4643afdb76ea7249c5e99ea40a1b11beb17d1b82f2"
     },
     {
       "path": "index.html",
-      "sha256": "c6acb2028a446e28f27c4c35b47d9c178488d10d29335ec3296cace9af43efa2"
+      "sha256": "3ea80ece7eb4aff89e3e2b9f4a1de56e4de8e569fb7f07ee3220787825d4de05"
     },
     {
       "path": "plancha.js",
-      "sha256": "85467e3696acb4992f9bcc6c4efd6a6a3ddd4832ae8fa70aab2e32d394c19cc8"
+      "sha256": "a130fb98a1036749379cd2189cf2159c1f5f1e042955b321e899166c2a125f5e"
     },
     {
       "path": "src/assets.js",
@@ -784,11 +784,7 @@
     },
     {
       "path": "src/bootstrap.js",
-      "sha256": "04ba4298ede43976e774caa296b45f31101ee5e88111fc590c913b88511beaa1"
-    },
-    {
-      "path": "src/brand/README.md",
-      "sha256": "e2b27066bfd27707a0049f866718e5423a02be4e2897aebe6ca2527ae031a513"
+      "sha256": "dc25304c801f4f12a3f8c5cc121d72a6bb155e45320909d7475008ea050f826b"
     },
     {
       "path": "src/brand/logo-fep-editor-pro.png",
@@ -796,7 +792,7 @@
     },
     {
       "path": "src/creative-controls.js",
-      "sha256": "a86c03e5001f52d9467836935952601cc4080db44b2752571c297c0efd1e498e"
+      "sha256": "656a8d0a5cc08cc94b2c6fd7eaf4d4821ad5c5856540d3f0833999e8dc5464dc"
     },
     {
       "path": "src/creative.js",
@@ -808,19 +804,19 @@
     },
     {
       "path": "src/free-controls.js",
-      "sha256": "6455e5c2eabfd1abb87753fbbc99549a1e8dabd35932b78ce0ca9ab411c298d6"
+      "sha256": "7496ff5bf24ec70ddb2d1193bd895e850276f3fb835f35fdd543f17114e7f989"
     },
     {
       "path": "src/free-design.js",
-      "sha256": "b3a2f560e61b1ed3b4d29f634a7292b68cdf6d6836284d66e1ad590b9244a2e6"
+      "sha256": "f1c384cce5af3e9125be608c7bf440bec2f5236f548e8ad5d3caf68bec247535"
     },
     {
       "path": "src/glitter-cache.js",
-      "sha256": "25bef3ad4bf2feffc1e0f4ccc1be74f8762d8f21739904a041e9d7e8be81488d"
+      "sha256": "cd76a4c95cc461de2728d35926b93c3ed1b4c5be040a838cb9064ea41800b53a"
     },
     {
       "path": "src/glitter-controls.js",
-      "sha256": "07c938c7ab68133940dea23d8b56fca961df5bcaceca43b1f40b217e3f875fb9"
+      "sha256": "f28e933de11780ef571a2b639d16c822bee4723504d1fc467088a0e10dcaa5bb"
     },
     {
       "path": "src/glitter.js",
@@ -832,7 +828,7 @@
     },
     {
       "path": "src/imports.js",
-      "sha256": "18395d4db1a4014e367c614d88d5cec3eea7f5133458c6d3aebe643bd1fb6810"
+      "sha256": "2204ac98bc479a0ff8c0e9e12a2b5a10d4d3824e91318d99d333eeb5d4cac8b1"
     },
     {
       "path": "src/interface.css",
@@ -840,11 +836,11 @@
     },
     {
       "path": "src/interface.js",
-      "sha256": "737dcad09faabfdc65668834cbd8cd22656635ccf5c94e85b4faea01a01722b5"
+      "sha256": "344234cb3a639fb6c45f4cf8e09470674ee2709cae60eee01170c08529e187ee"
     },
     {
       "path": "src/layer-ui.js",
-      "sha256": "6e85708456a5ece8c0be305444dfdc508e4d3e944cee3219eb664d1a74e1bcfb"
+      "sha256": "91e3f6d76e0646d62098569aa75affa38a794a677caf96b4143653569d51f73f"
     },
     {
       "path": "src/local-operation.js",
@@ -852,7 +848,7 @@
     },
     {
       "path": "src/mockup-controls.js",
-      "sha256": "8bb34c31ae348cc1c621e1cf571940de55ad25b24a0266f6cdc14197283db6b6"
+      "sha256": "2df9bacf357a1875e581c4f6c187004e361a4dc1d93e579c1d865ed9d7f99b94"
     },
     {
       "path": "src/mockup-scenes.js",
@@ -888,7 +884,7 @@
     },
     {
       "path": "src/premium-p6.js",
-      "sha256": "c458c5015f0ee15c4eee351637100449b9ac6f53eb33bb4c3f29ec13e2dd0187"
+      "sha256": "538ee791203a8e0653308b8acfd158ae58cf379bb39f122153256f65333e93fc"
     },
     {
       "path": "src/premium-p7-typography.js",
@@ -912,7 +908,7 @@
     },
     {
       "path": "src/product-profiles.js",
-      "sha256": "6a773304890af73c5a128bf599afbe5748381aa41694093fc7b4386f3fc3ea5b"
+      "sha256": "a860c73adaa9183688bf65887e5258c0800e1e988fe40ea779743cec8e9cdd01"
     },
     {
       "path": "src/project-manager.js",
@@ -920,19 +916,19 @@
     },
     {
       "path": "src/project.js",
-      "sha256": "a1c297dd4d39e438d3d4004eaa55cb1dd4227539eddbb45884aa5ec8e249fbc9"
+      "sha256": "2e3ae765027a717b34b4715ff7477e83a73e75fe8265969745140b344ab0d534"
     },
     {
       "path": "src/projects.js",
-      "sha256": "5fbe1c1ceb7a5d376a5647634bac7dabb12bca40c6197cb20138b389b228fefb"
+      "sha256": "a7461e745259c2834a98777459ea51e71f52764aa53746fe04ce991d4f72650a"
     },
     {
       "path": "src/sticker-controls.js",
-      "sha256": "faaa431c62e9134da5ac5ea108978b23de0b1be5527b705d14014d4556c5580e"
+      "sha256": "9d0ab0949c91b41ed40f1230dcb0c1c19957cb2f1931f9a39b645573c0578170"
     },
     {
       "path": "src/sticker-renderer.js",
-      "sha256": "dab119044a00454be2461d4b3579771eb4d5101c3a4fa9302742bc9bd4b29f6d"
+      "sha256": "20c622f90ea6ae08a4d797928da9fc6dd5fa41b284d349405b4546408958433f"
     },
     {
       "path": "src/stickers.js",
@@ -940,19 +936,19 @@
     },
     {
       "path": "src/textile-materials.js",
-      "sha256": "21692e64b0e4c17012fe1ed16c945d248f7e9564d622ef46a46961265b8068d2"
+      "sha256": "f5b95b4d8593b3b8e878e304cbfe53ea9a4c0a67d029f6b4a1b5034753732c2a"
     },
     {
       "path": "src/vector-controls.js",
-      "sha256": "be1851c3628907b4c19b8a2082b411af58ff74e37fce05451e0d0a8e369fe78d"
+      "sha256": "6657fea79a673dec48847f8df2cb2ef12f42f8f3da707fe6f9b26637d0fe981d"
     },
     {
       "path": "src/vector.js",
-      "sha256": "9956db76eccf9dec255a5199ee83efaadc267befa3a3bc7b84ea61c2a8f1192a"
+      "sha256": "99228cf5dcc8cac2b50112f393983298c39f5c63866563632a7c645130f0bee7"
     },
     {
       "path": "src/video-frames.js",
-      "sha256": "8bb6f4ab5c35de2f00a79c18e666da5bc1f101fb2072e1408aacbc4d694644a6"
+      "sha256": "fb747286b5ce83595949c4968474088b16f25312ef66e3bc3ac3d112e8463bc7"
     },
     {
       "path": "src/zip-read.js",

@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - desarrollo/fep-editor-pro-premium-final
+      - release/rc2-premium-estable
     paths:
       - 'capacitor.config.json'
       - 'scripts/build-mobile-web.py'
@@ -27,6 +28,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -162,7 +164,7 @@ jobs:
           # Advance Android versionCode for install-over-install compatibility.
           python3 - <<'PY'
           from pathlib import Path
-          import os, re
+          import json, os, re
           path=Path('android/app/build.gradle')
           value=path.read_text()
           code=1000+int(os.environ['GITHUB_RUN_NUMBER'])
@@ -170,11 +172,14 @@ jobs:
           if count != 1:
               raise SystemExit('Cannot uniquely update Android versionCode')
           value=updated
-          updated,count=re.subn(r'(?m)^([ \t]*versionName[ \t]+).+$',lambda m:m.group(1)+'"0.9.10-premium"',value)
+          version=json.loads(Path('package.json').read_text())['version']
+          if version == '0.9.10':
+              version += '-premium'
+          updated,count=re.subn(r'(?m)^([ \t]*versionName[ \t]+).+$',lambda m:m.group(1)+json.dumps(version),value)
           if count != 1:
               raise SystemExit('Cannot uniquely update Android versionName')
           path.write_text(updated)
-          print('Android versionCode:',code,'versionName: 0.9.10-premium')
+          print('Android versionCode:',code,'versionName:',version)
           PY
           python3 - <<'PY'
           import json
@@ -221,7 +226,47 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug 2>&1 | tee ../android-build.log
+      - name: Retrieve previous Premium APK for upgrade verification
+        if: github.ref == 'refs/heads/release/rc2-premium-estable'
+        uses: actions/download-artifact@v4
+        with:
+          name: fep-editor-pro-android-debug
+          path: previous-premium
+          run-id: '46890524201'
+          github-token: ${{ github.token }}
+      - name: Verify RC2 upgrade identity
+        if: github.ref == 'refs/heads/release/rc2-premium-estable'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          previous=previous-premium/app-debug.apk
+          current=android/app/build/outputs/apk/debug/app-debug.apk
+          "$tools/apksigner" verify --print-certs "$previous" > previous-signing.txt
+          "$tools/apksigner" verify --print-certs "$current" > rc2-signing.txt
+          diff -u <(grep 'certificate SHA-256 digest:' previous-signing.txt) <(grep 'certificate SHA-256 digest:' rc2-signing.txt)
+          previous_badging=$("$tools/aapt" dump badging "$previous")
+          current_badging=$("$tools/aapt" dump badging "$current")
+          grep -Fq "package: name='com.fep.editorpro'" <<< "$previous_badging"
+          grep -Fq "package: name='com.fep.editorpro'" <<< "$current_badging"
+          grep -Fq "versionName='0.9.11-premium-rc2'" <<< "$current_badging"
+          previous_code=$(sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$previous_badging")
+          current_code=$(sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$current_badging")
+          test -n "$previous_code" && test -n "$current_code" && test "$current_code" -gt "$previous_code"
+          printf 'Android versionCode %s → %s\n' "$previous_code" "$current_code" > rc2-upgrade.txt
+          grep 'certificate SHA-256 digest:' rc2-signing.txt >> rc2-upgrade.txt
+          sha256sum "$current" | tee -a rc2-upgrade.txt
+      - name: Upload RC2 APK verified against previous Premium
+        if: github.ref == 'refs/heads/release/rc2-premium-estable' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fep-editor-pro-0.9.11-premium-rc2
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            rc2-upgrade.txt
       - name: Build signed release APK and Play App Bundle when secrets exist
+        if: github.ref != 'refs/heads/release/rc2-premium-estable'
         shell: bash
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -281,7 +326,7 @@ jobs:
           unzip -l "$apk" | grep -q 'AndroidManifest.xml'
           sha256sum "$apk" > app-debug.apk.sha256
       - name: Upload signed release artifacts if configured
-        if: success()
+        if: github.ref != 'refs/heads/release/rc2-premium-estable' && success()
         uses: actions/upload-artifact@v4
         with:
           name: fep-editor-pro-p6-signed-release
@@ -292,7 +337,7 @@ jobs:
             release-checksums.sha256
             android-release-build.log
       - name: Upload debug APK and logs
-        if: always()
+        if: github.ref != 'refs/heads/release/rc2-premium-estable' && always()
         uses: actions/upload-artifact@v4
         with:
           name: fep-editor-pro-android-debug
@@ -303,3 +348,15 @@ jobs:
             android-build.log
             offline-manifest.json
             debug-signing-fingerprint.txt
+      - name: Upload RC2 build evidence
+        if: github.ref == 'refs/heads/release/rc2-premium-estable' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fep-rc2-android-evidence
+          if-no-files-found: warn
+          path: |
+            android-build.log
+            debug-signing-fingerprint.txt
+            previous-signing.txt
+            rc2-signing.txt
+            rc2-upgrade.txt
