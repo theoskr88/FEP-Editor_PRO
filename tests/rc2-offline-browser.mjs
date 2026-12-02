@@ -48,11 +48,15 @@ try{
    }finally{library.close()}
   },oldBuild);
   root=current;
-  await page.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update()});
-  await page.waitForFunction(async build=>{
-   const cache=await caches.open('fep-editor-app-'+build);
-   return !!(await cache.match(new URL('__complete__',location.href)));
-  },newBuild);
+  await page.evaluate(async()=>{
+   const registration=await navigator.serviceWorker.getRegistration();
+   const changed=new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error('Timed out waiting for the updated service worker to take control')),30_000);
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve()},{once:true});
+   });
+   await registration.update();
+   await changed;
+  });
   await page.reload();
   await boot(newBuild);
   await context.setOffline(true);
