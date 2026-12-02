@@ -169,11 +169,11 @@ jobs:
           if count != 1:
               raise SystemExit('Cannot uniquely update Android versionCode')
           value=updated
-          updated,count=re.subn(r'(?m)^([ \t]*versionName[ \t]+).+$',lambda m:m.group(1)+'"0.9.10-rc1"',value)
+          updated,count=re.subn(r'(?m)^([ \t]*versionName[ \t]+).+$',lambda m:m.group(1)+'"0.9.10-premium"',value)
           if count != 1:
               raise SystemExit('Cannot uniquely update Android versionName')
           path.write_text(updated)
-          print('Android versionCode:',code,'versionName: 0.9.10-rc1')
+          print('Android versionCode:',code,'versionName: 0.9.10-premium')
           PY
           python3 - <<'PY'
           import json
