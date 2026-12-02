@@ -35,6 +35,6 @@ self.addEventListener('fetch',event=>{const request=event.request,target=new URL
    headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}
  })).catch(error=>unavailable(error.message,true)));return
  }
- if(!/\.(?:js|css|glb|gltf)$/.test(target.pathname)||target.pathname.endsWith('/sw.js'))return;
+ if(!(/\.(?:js|css|glb|gltf)$/.test(target.pathname)||(/\/src\/brand\/[^/]+\.(?:png|webp)$/.test(target.pathname)))||target.pathname.endsWith('/sw.js'))return;
  event.respondWith((async()=>{let build=target.searchParams.get('v');const ref=new URL(request.referrer||root),reference=ref.searchParams.get('v')||ref.searchParams.get('fep-build');if(!/^fep-[a-f0-9]{16}$/.test(build||''))build=reference;if(!/^fep-[a-f0-9]{16}$/.test(build||'')){const client=event.clientId?await self.clients.get(event.clientId):null;build=client?new URL(client.url).searchParams.get('fep-build'):BUILD}if(!/^fep-[a-f0-9]{16}$/.test(build||''))throw Error('No se pudo identificar la versión del recurso');return resource(build,target.pathname.slice(root.pathname.length))})().catch(error=>unavailable(error.message)));
 });
