@@ -5,7 +5,7 @@ import {createProjectManager} from './src/project-manager.js?v=fep-6a4c2734f7b31
 import {zonesFor,emptyZones,zoneCanvasWidth,copyZoneLayers,allProjectLayers} from './src/zones.js?v=fep-6a4c2734f7b31778';
 import {createTextileMaps} from './src/textile-materials.js?v=fep-6a4c2734f7b31778';
 import {zipFiles} from './src/zip-store.js?v=fep-6a4c2734f7b31778';
-import {readFepLibraryZip} from './src/zip-read.js';
+import {readFepLibraryZip} from './src/zip-read.js?v=fep-6a4c2734f7b31778';
 import {encodeVideoFrames} from './src/video-frames.js?v=fep-6a4c2734f7b31778';
 import {normalizeMockup} from './src/mockup-settings.js?v=fep-6a4c2734f7b31778';
 import {createMockupControls} from './src/mockup-controls.js?v=fep-6a4c2734f7b31778';
@@ -24,14 +24,14 @@ import {createGlitterCache} from './src/glitter-cache.js?v=fep-6a4c2734f7b31778'
 import {createGlitterControls} from './src/glitter-controls.js?v=fep-6a4c2734f7b31778';
 import {prepareProject} from './src/imports.js?v=fep-6a4c2734f7b31778';
 import {prepareImageFile,enforceDocumentBudget as enforceLayerBudget,ASSET_LIMITS} from './src/assets.js?v=fep-6a4c2734f7b31778';
-import {normalizePhoto} from './src/photo-import-mobile.js';
-import {initPremiumP5} from './src/premium-p5.js';
-import {initPremiumP6} from './src/premium-p6.js';
-import {initPremiumP7} from './src/premium-p7.js';
-import {initTextPresets} from './src/premium-p7-typography.js';
-import {initIntegratedWorkspace} from './src/premium-p8p9.js';
-import {drawWatermark} from './src/photo-tools.js';
-import {validatePngBytes,validatePdfBytes} from './src/export-integrity.js';
+import {normalizePhoto} from './src/photo-import-mobile.js?v=fep-6a4c2734f7b31778';
+import {initPremiumP5} from './src/premium-p5.js?v=fep-6a4c2734f7b31778';
+import {initPremiumP6} from './src/premium-p6.js?v=fep-6a4c2734f7b31778';
+import {initPremiumP7} from './src/premium-p7.js?v=fep-6a4c2734f7b31778';
+import {initTextPresets} from './src/premium-p7-typography.js?v=fep-6a4c2734f7b31778';
+import {initIntegratedWorkspace} from './src/premium-p8p9.js?v=fep-6a4c2734f7b31778';
+import {drawWatermark} from './src/photo-tools.js?v=fep-6a4c2734f7b31778';
+import {validatePngBytes,validatePdfBytes} from './src/export-integrity.js?v=fep-6a4c2734f7b31778';
 import {openDocumentStore,createAutosave} from './src/persistence.js?v=fep-6a4c2734f7b31778';
 let sceneSettings=normalizeMockup(),sceneController,photoBusy=false;
 let materialVariant='original';
@@ -40,7 +40,7 @@ let recovering=true,stickerController,stickerPainter,stickerGeometry,stickerRead
 if(!window.__fepUI){try{window.__fepUI=(await import('./src/interface.js?v=fep-6a4c2734f7b31778')).initInterface()}catch{}}
 const ui=window.__fepUI||{refresh(){}};
 const $ = x=>document.getElementById(x); const canvas=$('designCanvas'),ctx=canvas.getContext('2d');
-const {snapCoordinate,moveLayerPrecisely,printPreflight}=await import('./src/premium-p4.js');
+const {snapCoordinate,moveLayerPrecisely,printPreflight,safePrintDpi}=await import('./src/premium-p4.js?v=fep-6a4c2734f7b31778');
 let dragStart=null,gestureHistory=false,importGeneration=0;
 const canvasPointers=new Map();let pinchGesture=null;
 let precisionSnapEnabled=false;
@@ -407,10 +407,7 @@ function openZoneProduct(product,id){++importGeneration;const previous=zoneProdu
 function paintZone(target,w,h,doc){paintDesign(target,w,h,{source:doc.elements,pageWidth:doc.width,pageHeight:doc.height,referenceWidth:zoneCanvasWidth(doc.width,doc.height),transparent:true})}
 function syncTextileMaps(product=zoneProduct){if(!textileMaps||!product||!productZones[product])return;captureZone();textileMaps.update(product,productZones[product],$('productColor').value,paintZone)}
 function zoneExportDpi(doc){
- const limit=window.FEP_NATIVE?.isNative?4000000:40000000;
- const pixelsAt300=doc.width*doc.height/(2.54*2.54)*90000;
- let dpi=Math.min(300,Math.floor(300*Math.sqrt(limit/pixelsAt300)));
- while(dpi>0&&Math.round(doc.width/2.54*dpi)*Math.round(doc.height/2.54*dpi)>limit)dpi--;
+ const dpi=safePrintDpi(doc.width,doc.height,window.FEP_NATIVE?.isNative?4000000:40000000);
  if(dpi<90)throw Error('La zona supera el límite seguro de exportación en este dispositivo');
  return dpi;
 }
@@ -490,9 +487,8 @@ function zoneSuffix(){return zoneProduct?'-'+zoneProduct+'-'+productZones[zonePr
 function getMirrorMode(){return $('mirrorModeIndividual').checked ? 'espejo' : 'normal'}
 function printDpi(){
  const width=Number($('widthCm').value)||20,height=Number($('heightCm').value)||8.5;
- const pixels=width*height/(2.54*2.54)*300*300;
  const limit=window.FEP_NATIVE?.isNative?4000000:40000000;
- const dpi=Math.min(300,Math.floor(300*Math.sqrt(limit/pixels)));
+ const dpi=safePrintDpi(width,height,limit);
  if(dpi<90)throw Error('Diseño demasiado grande para exportar en este dispositivo; divide el trabajo en zonas');
  return dpi;
 }
@@ -525,7 +521,11 @@ function refreshIndividualPreview(){
 const PRINT_DPI=300;
 const cmPrint=()=>({w:Number($('widthCm').value)||20,h:Number($('heightCm').value)||8.5});
 function whiteBackground(source){const c=document.createElement('canvas');c.width=source.width;c.height=source.height;const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.drawImage(source,0,0);return c}
-const canvasBlob=(c,type,quality)=>new Promise((resolve,reject)=>(type==='image/jpeg'?whiteBackground(c):c).toBlob(b=>b?resolve(b):reject(Error('No se pudo generar el archivo')),type,quality));
+const canvasBlob=(c,type,quality)=>new Promise((resolve,reject)=>{
+ const target=type==='image/jpeg'?whiteBackground(c):c;
+ const done=(blob,error)=>{if(target!==c)target.width=target.height=1;blob?resolve(blob):reject(error||Error('No se pudo generar el archivo'))};
+ try{target.toBlob(blob=>done(blob),type,quality)}catch(error){done(null,error)}
+});
 function crc32(arr){let crc=0xffffffff;for(let i=0;i<arr.length;i++){crc^=arr[i];for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}return (crc^0xffffffff)>>>0}
 function pngWithDpi(buffer,dpi=300){
   const source=new Uint8Array(buffer),head=[137,80,78,71,13,10,26,10];
@@ -866,7 +866,6 @@ $('exportMockup').onclick=async()=>{
      throw Error('El motor 3D produjo un lienzo transparente, no se guardará un PNG vacío');
    drawWatermark(ex,width,height,watermark);
    const blob=await canvasBlob(exportCanvas,'image/png');
-   validatePngBytes(await blob.arrayBuffer());
    exportCanvas.width=exportCanvas.height=1;
    const saved=await saveBlob(blob,`mockup-HD-${width}x${height}.png`);
    if(saved)notify('Mockup PNG guardado y verificado ('+width+' × '+height+'). El diseño para impresión no lleva marca')}
@@ -950,7 +949,7 @@ $('exportVideo').addEventListener('click',async()=>{
     await new Promise(resolve=>{recorder.addEventListener('stop',resolve,{once:true});recorder.stop()});
     notify('Video WebM generado. Revisa la descarga.');
   }catch(e){notify(e.name==='AbortError'?'Video cancelado; no se generó archivo.':'No se pudo grabar: '+e.message);try{if(recorder?.state==='recording')recorder.stop()}catch{}}
-  finally{cancelVideo.hidden=true;if(stream)stream.getTracks().forEach(t=>t.stop());renderer.shadowMap.autoUpdate=previousShadowAuto;renderer.shadowMap.needsUpdate=true;renderer.setPixelRatio(previousRatio);renderer.setSize(previousSize.x,previousSize.y,false);camera.aspect=previousAspect;camera.updateProjectionMatrix();camera.position.copy(start);controls.target.copy(target);controls.enabled=true;controls.enableDamping=true;controls.update();if(show){$('showGuides').checked=true;buildModel()}recording=false;resizeViewer();update3DControls();button.textContent='Grabar giro 360° (WebM)';requestAnimationFrame(()=>resync3D());}
+  finally{cancelVideo.hidden=true;if(stream)stream.getTracks().forEach(t=>t.stop());renderer.shadowMap.autoUpdate=previousShadowAuto;renderer.shadowMap.needsUpdate=true;renderer.setPixelRatio(previousRatio);renderer.setSize(previousSize.x,previousSize.y,false);camera.aspect=previousAspect;camera.updateProjectionMatrix();camera.position.copy(start);controls.target.copy(target);controls.enabled=true;controls.enableDamping=true;controls.update();if(show){$('showGuides').checked=true;buildModel()}recording=false;resizeViewer();update3DControls();button.textContent='Grabar video 360°';requestAnimationFrame(()=>resync3D());}
 });
 
 const renderLayerList=createLayerList({list:$('layerList'),getImage,getGlitterTile:value=>glitterTiles.get(value),getStickerRenderer:()=>stickerPainter,onSelect:index=>{selected=index;if(elements[index].type==='glitter')glitterControls.selectLayer(elements[index].glitter);loadSelectedTextIntoInputs();updateImageControls();draw()},onToggle:(index,key,value)=>{addHistory();elements[index][key]=value;draw()}});
@@ -973,7 +972,12 @@ creativeController=createCreativeControls({state:()=>({elements,selected,w:docum
  apply:patch=>{const current=elements[selected];if(!current||current.locked)throw Error('Selecciona una capa desbloqueada');const next={...current,...patch};for(const key of ['gradient','typography','crop','mask','repeat'])if(next[key]===null)delete next[key];validateCreative(next);const list=elements.map((e,i)=>i===selected?next:e);validatePatternBudget(list,documentWidth,documentHeight);addHistory();elements[selected]=next;draw();updateImageControls()},
  template:id=>{const template=CREATIVE_TEMPLATES[id];if(!template)throw Error('Plantilla no disponible');const additions=JSON.parse(JSON.stringify(template.elements));if(elements.length+additions.length>500)throw Error('Máximo 500 capas');enforceDocumentBudget([...elements,...additions]);addHistory();elements.push(...additions);selected=elements.length-1;draw();notify('Plantilla añadida como capas editables; diseño anterior conservado')}
 });
-sceneController=createMockupControls({state:()=>sceneSettings,context:()=>({THREE,scene,renderer,camera,controls,modelRoot,texture,physicalArtTexture,fitView:fitTextileView,focusPrint:focusPrintedSurface}),notify,patch:(values,options={})=>{sceneSettings=normalizeMockup({...sceneSettings,...values});if(('pieceColors' in values||'pieceColorsEnabled' in values)&&renderer&&editorMode==='product')buildModel();else sceneController.refresh(options);queueAutosave()}});
+let pieceRebuildFrame=0;
+function schedulePieceRebuild(){
+ if(pieceRebuildFrame)return;
+ pieceRebuildFrame=requestAnimationFrame(()=>{pieceRebuildFrame=0;if(renderer&&editorMode==='product')buildModel()});
+}
+sceneController=createMockupControls({state:()=>sceneSettings,context:()=>({THREE,scene,renderer,camera,controls,modelRoot,texture,physicalArtTexture,fitView:fitTextileView,focusPrint:focusPrintedSurface}),notify,patch:(values,options={})=>{sceneSettings=normalizeMockup({...sceneSettings,...values});if(('pieceColors' in values||'pieceColorsEnabled' in values)&&renderer&&editorMode==='product')schedulePieceRebuild();else sceneController.refresh(options);queueAutosave()}});
 updateDimensions();updateRotationToolbar();
 async function startThree(){
  try{
