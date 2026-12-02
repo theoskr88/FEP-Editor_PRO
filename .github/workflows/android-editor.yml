@@ -19,6 +19,7 @@ on:
       - 'scripts/native-bridge-entry.js'
       - 'scripts/android-native/**'
       - 'tests/**'
+      - 'docs/PREMIUM_0_9_10_REPARACIONES.md'
       - 'package.json'
       - 'package-lock.json'
 jobs:
