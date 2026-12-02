@@ -225,7 +225,17 @@ jobs:
           set -euo pipefail
           cd android
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug 2>&1 | tee ../android-build.log
+          if ! ./gradlew --no-daemon assembleDebug 2>&1 | tee ../android-build.log; then
+            python3 - <<'PYLOG'
+          from pathlib import Path
+          log = Path('../android-build.log').read_text(errors='replace').splitlines()
+          start = next((i for i, line in enumerate(log) if line.strip() == '* What went wrong:'), max(0, len(log) - 35))
+          lines = [line.strip() for line in log[start:start + 25] if line.strip()]
+          detail = '\n'.join(lines).replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print('::error title=Android Gradle build failed::' + detail[:5500])
+          PYLOG
+            exit 1
+          fi
       - name: Retrieve previous Premium APK for upgrade verification
         if: github.ref == 'refs/heads/release/rc2-premium-estable'
         uses: actions/download-artifact@v4
@@ -248,7 +258,10 @@ jobs:
           current=android/app/build/outputs/apk/debug/app-debug.apk
           "$tools/apksigner" verify --print-certs "$previous" > previous-signing.txt
           "$tools/apksigner" verify --print-certs "$current" > rc2-signing.txt
-          diff -u <(grep 'certificate SHA-256 digest:' previous-signing.txt) <(grep 'certificate SHA-256 digest:' rc2-signing.txt)
+          if ! diff -u <(grep 'certificate SHA-256 digest:' previous-signing.txt) <(grep 'certificate SHA-256 digest:' rc2-signing.txt); then
+            echo "::error::El certificado de RC2 no coincide con el APK 0.9.10-premium. No se publicará el APK."
+            exit 1
+          fi
           previous_badging=$("$tools/aapt" dump badging "$previous")
           current_badging=$("$tools/aapt" dump badging "$current")
           grep -Fq "package: name='com.fep.editorpro'" <<< "$previous_badging"
