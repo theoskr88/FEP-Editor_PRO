@@ -1,4 +1,4 @@
-import {PRODUCT_PROFILES} from './product-profiles.js?v=fep-c406666c4070955c';
+import {PRODUCT_PROFILES} from './product-profiles.js?v=fep-538707ee4be47b5c';
 // Premium P6: pure presentation; never alter project data or renderer state directly.
 const glyph=id=>({mug:'☕',mug_enamel:'☕',tumbler:'🥤',shirt:'👕',tote:'👜',notebook:'📓',mousepad:'▭',cushion:'▣',keychain:'◉',panel100:'▦'})[id]||'▢';
 export function initPremiumP6({get,notify}){

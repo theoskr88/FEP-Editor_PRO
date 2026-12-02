@@ -1,10 +1,10 @@
-import {allProjectLayers} from './zones.js?v=fep-c406666c4070955c';
-import {normalizeProject} from './project.js?v=fep-c406666c4070955c';
-import {ASSET_LIMITS,decodeImageData,enforceDocumentBudget,imageInfo} from './assets.js?v=fep-c406666c4070955c';
+import {allProjectLayers} from './zones.js?v=fep-538707ee4be47b5c';
+import {normalizeProject} from './project.js?v=fep-538707ee4be47b5c';
+import {ASSET_LIMITS,decodeImageData,enforceDocumentBudget,imageInfo} from './assets.js?v=fep-538707ee4be47b5c';
 export async function prepareProject(input,{signal,onProgress=()=>{}}={}){
  const check=()=>{if(signal?.aborted)throw new DOMException('Importación cancelada','AbortError')};check();
  const result=normalizeProject(input),cache=new Map(),layers=allProjectLayers(result.data);
- if(layers.some(e=>e.type==='sticker')){const {getSticker}=await import('./stickers.js?v=fep-c406666c4070955c');for(const e of layers)if(e.type==='sticker'){const definition=getSticker(e.stickerId);if(!definition)throw Error('Sticker no disponible en esta biblioteca: '+e.stickerId);e.stickerName=definition.name;if(e.label&&!definition.textBox)throw Error('Este sticker no admite texto dentro de forma')}}let pixels=0,encoded=0;
+ if(layers.some(e=>e.type==='sticker')){const {getSticker}=await import('./stickers.js?v=fep-538707ee4be47b5c');for(const e of layers)if(e.type==='sticker'){const definition=getSticker(e.stickerId);if(!definition)throw Error('Sticker no disponible en esta biblioteca: '+e.stickerId);e.stickerName=definition.name;if(e.label&&!definition.textBox)throw Error('Este sticker no admite texto dentro de forma')}}let pixels=0,encoded=0;
  // Preflight the entire document before decoding its first asset.
  for(const e of layers)if(e.type==='image'){
   const comma=e.data.indexOf(',');let raw;try{raw=atob(e.data.slice(comma+1))}catch{throw Error('Datos de imagen corruptos en el proyecto')}

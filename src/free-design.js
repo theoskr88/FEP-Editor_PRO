@@ -1,4 +1,4 @@
-import {gradientFill} from './creative.js?v=fep-c406666c4070955c';
+import {gradientFill} from './creative.js?v=fep-538707ee4be47b5c';
 // Shared physical units and native vector primitives. No alternate editor or raster SVG export.
 export const PAGE_PRESETS={A4:[21,29.7],A3:[29.7,42],Carta:[21.59,27.94]};
 export const UNIT_CM={cm:1,mm:.1,in:2.54};

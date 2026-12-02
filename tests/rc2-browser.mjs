@@ -47,9 +47,25 @@ try{
   await print.onclick();
   delete window.FEP_NATIVE;
   const pdf=saved&&saved.name.endsWith('_trabajo.pdf')&&(await saved.blob.text()).startsWith('%PDF');
-  return {renders:rendersBeforePrint,refusedUpdate,released,shortcutBlocked:before===after,atomic,opened,pdf};
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=10;
+  const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  const file=new File([png],'first.png',{type:'image/png'});
+  let releaseImport,notifyLaterFile;
+  const reachedLaterFile=new Promise(resolve=>{notifyLaterFile=resolve});
+  const later={name:'second.png',type:'image/png',arrayBuffer:()=>new Promise((_,reject)=>{
+   releaseImport=()=>reject(Error('Simulated load failure'));
+   notifyLaterFile();
+  })};
+  const pendingImport=document.getElementById('sheetImportInput').onchange({target:{files:[file,later],value:''}});
+  await reachedLaterFile;
+  const widthField=document.getElementById('sheetW');
+  const lockedUntilBatchCompletes=widthField.disabled&&add.disabled;
+  releaseImport();
+  await pendingImport;
+  const restoredAfterBatch=!widthField.disabled&&!add.disabled;
+  return {renders:rendersBeforePrint,refusedUpdate,released,shortcutBlocked:before===after,atomic,opened,pdf,lockedUntilBatchCompletes,restoredAfterBatch};
  });
- assert.deepEqual(result,{renders:1,refusedUpdate:true,released:true,shortcutBlocked:true,atomic:true,opened:false,pdf:true});
+ assert.deepEqual(result,{renders:1,refusedUpdate:true,released:true,shortcutBlocked:true,atomic:true,opened:false,pdf:true,lockedUntilBatchCompletes:true,restoredAfterBatch:true});
  await page.locator('#sheetClose').click();
  const photograph=await page.evaluate(()=>{
   const canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;

@@ -1,46 +1,46 @@
-import {trimUndoMemory} from './src/history-budget.js?v=fep-c406666c4070955c';
-import {createLocalOperation} from './src/local-operation.js?v=fep-c406666c4070955c';
-import {openProjectLibrary,createProjectSession,cleanDocument,documentDigest} from './src/projects.js?v=fep-c406666c4070955c';
-import {createProjectManager} from './src/project-manager.js?v=fep-c406666c4070955c';
-import {zonesFor,emptyZones,zoneCanvasWidth,copyZoneLayers,allProjectLayers} from './src/zones.js?v=fep-c406666c4070955c';
-import {createTextileMaps} from './src/textile-materials.js?v=fep-c406666c4070955c';
-import {zipFiles} from './src/zip-store.js?v=fep-c406666c4070955c';
-import {readFepLibraryZip} from './src/zip-read.js?v=fep-c406666c4070955c';
-import {encodeVideoFrames} from './src/video-frames.js?v=fep-c406666c4070955c';
-import {normalizeMockup} from './src/mockup-settings.js?v=fep-c406666c4070955c';
-import {createMockupControls} from './src/mockup-controls.js?v=fep-c406666c4070955c';
-import {validateCreative,validatePatternBudget,paintCreativeText,creativeTextBounds,paintCreativeImage,CREATIVE_TEMPLATES} from './src/creative.js?v=fep-c406666c4070955c';
-import {createCreativeControls} from './src/creative-controls.js?v=fep-c406666c4070955c';
-import {PRODUCT_PROFILES,PRODUCT_VARIANTS,profileById,isWrappedProduct,isMugProduct} from './src/product-profiles.js?v=fep-c406666c4070955c';
-import {validateVector,shapePaths,physicalPaths,vectorFromPhysical,booleanPaths,offsetPaths,paintVector,vectorBounds,textToPaths,exportVectorSVG} from './src/vector.js?v=fep-c406666c4070955c';
-import {createVectorControls} from './src/vector-controls.js?v=fep-c406666c4070955c';
-import {getSticker} from './src/stickers.js?v=fep-c406666c4070955c';
-import {normalizeFreeDesign,fromCm,pageSize,paintShape,shapeBounds,validateShape,alignedPosition} from './src/free-design.js?v=fep-c406666c4070955c';
-import {createFreeControls} from './src/free-controls.js?v=fep-c406666c4070955c';
-import {validateProject,validateStickerLayer} from './src/project.js?v=fep-c406666c4070955c';
-import {createLayerList,layerName} from './src/layer-ui.js?v=fep-c406666c4070955c';
-import {paintGlitter,glitterSettings,glitterTextureSize,glitterMaterialProperties,GLITTER_SCHEMA} from './src/glitter.js?v=fep-c406666c4070955c';
-import {createGlitterCache} from './src/glitter-cache.js?v=fep-c406666c4070955c';
-import {createGlitterControls} from './src/glitter-controls.js?v=fep-c406666c4070955c';
-import {prepareProject} from './src/imports.js?v=fep-c406666c4070955c';
-import {prepareImageFile,enforceDocumentBudget as enforceLayerBudget,ASSET_LIMITS} from './src/assets.js?v=fep-c406666c4070955c';
-import {normalizePhoto} from './src/photo-import-mobile.js?v=fep-c406666c4070955c';
-import {initPremiumP5} from './src/premium-p5.js?v=fep-c406666c4070955c';
-import {initPremiumP6} from './src/premium-p6.js?v=fep-c406666c4070955c';
-import {initPremiumP7} from './src/premium-p7.js?v=fep-c406666c4070955c';
-import {initTextPresets} from './src/premium-p7-typography.js?v=fep-c406666c4070955c';
-import {initIntegratedWorkspace} from './src/premium-p8p9.js?v=fep-c406666c4070955c';
-import {drawWatermark,removeUniformBackground} from './src/photo-tools.js?v=fep-c406666c4070955c';
-import {validatePngBytes,validatePdfBytes} from './src/export-integrity.js?v=fep-c406666c4070955c';
-import {openDocumentStore,createAutosave} from './src/persistence.js?v=fep-c406666c4070955c';
+import {trimUndoMemory} from './src/history-budget.js?v=fep-538707ee4be47b5c';
+import {createLocalOperation} from './src/local-operation.js?v=fep-538707ee4be47b5c';
+import {openProjectLibrary,createProjectSession,cleanDocument,documentDigest} from './src/projects.js?v=fep-538707ee4be47b5c';
+import {createProjectManager} from './src/project-manager.js?v=fep-538707ee4be47b5c';
+import {zonesFor,emptyZones,zoneCanvasWidth,copyZoneLayers,allProjectLayers} from './src/zones.js?v=fep-538707ee4be47b5c';
+import {createTextileMaps} from './src/textile-materials.js?v=fep-538707ee4be47b5c';
+import {zipFiles} from './src/zip-store.js?v=fep-538707ee4be47b5c';
+import {readFepLibraryZip} from './src/zip-read.js?v=fep-538707ee4be47b5c';
+import {encodeVideoFrames} from './src/video-frames.js?v=fep-538707ee4be47b5c';
+import {normalizeMockup} from './src/mockup-settings.js?v=fep-538707ee4be47b5c';
+import {createMockupControls} from './src/mockup-controls.js?v=fep-538707ee4be47b5c';
+import {validateCreative,validatePatternBudget,paintCreativeText,creativeTextBounds,paintCreativeImage,CREATIVE_TEMPLATES} from './src/creative.js?v=fep-538707ee4be47b5c';
+import {createCreativeControls} from './src/creative-controls.js?v=fep-538707ee4be47b5c';
+import {PRODUCT_PROFILES,PRODUCT_VARIANTS,profileById,isWrappedProduct,isMugProduct} from './src/product-profiles.js?v=fep-538707ee4be47b5c';
+import {validateVector,shapePaths,physicalPaths,vectorFromPhysical,booleanPaths,offsetPaths,paintVector,vectorBounds,textToPaths,exportVectorSVG} from './src/vector.js?v=fep-538707ee4be47b5c';
+import {createVectorControls} from './src/vector-controls.js?v=fep-538707ee4be47b5c';
+import {getSticker} from './src/stickers.js?v=fep-538707ee4be47b5c';
+import {normalizeFreeDesign,fromCm,pageSize,paintShape,shapeBounds,validateShape,alignedPosition} from './src/free-design.js?v=fep-538707ee4be47b5c';
+import {createFreeControls} from './src/free-controls.js?v=fep-538707ee4be47b5c';
+import {validateProject,validateStickerLayer} from './src/project.js?v=fep-538707ee4be47b5c';
+import {createLayerList,layerName} from './src/layer-ui.js?v=fep-538707ee4be47b5c';
+import {paintGlitter,glitterSettings,glitterTextureSize,glitterMaterialProperties,GLITTER_SCHEMA} from './src/glitter.js?v=fep-538707ee4be47b5c';
+import {createGlitterCache} from './src/glitter-cache.js?v=fep-538707ee4be47b5c';
+import {createGlitterControls} from './src/glitter-controls.js?v=fep-538707ee4be47b5c';
+import {prepareProject} from './src/imports.js?v=fep-538707ee4be47b5c';
+import {prepareImageFile,enforceDocumentBudget as enforceLayerBudget,ASSET_LIMITS} from './src/assets.js?v=fep-538707ee4be47b5c';
+import {normalizePhoto} from './src/photo-import-mobile.js?v=fep-538707ee4be47b5c';
+import {initPremiumP5} from './src/premium-p5.js?v=fep-538707ee4be47b5c';
+import {initPremiumP6} from './src/premium-p6.js?v=fep-538707ee4be47b5c';
+import {initPremiumP7} from './src/premium-p7.js?v=fep-538707ee4be47b5c';
+import {initTextPresets} from './src/premium-p7-typography.js?v=fep-538707ee4be47b5c';
+import {initIntegratedWorkspace} from './src/premium-p8p9.js?v=fep-538707ee4be47b5c';
+import {drawWatermark,removeUniformBackground} from './src/photo-tools.js?v=fep-538707ee4be47b5c';
+import {validatePngBytes,validatePdfBytes} from './src/export-integrity.js?v=fep-538707ee4be47b5c';
+import {openDocumentStore,createAutosave} from './src/persistence.js?v=fep-538707ee4be47b5c';
 let sceneSettings=normalizeMockup(),sceneController,photoBusy=false;
 let materialVariant='original';
 let THREE,OrbitControls,resizeViewer=()=>{};
 let recovering=true,stickerController,stickerPainter,stickerGeometry,stickerReady;
-if(!window.__fepUI){try{window.__fepUI=(await import('./src/interface.js?v=fep-c406666c4070955c')).initInterface()}catch{}}
+if(!window.__fepUI){try{window.__fepUI=(await import('./src/interface.js?v=fep-538707ee4be47b5c')).initInterface()}catch{}}
 const ui=window.__fepUI||{refresh(){}};
 const $ = x=>document.getElementById(x); const canvas=$('designCanvas'),ctx=canvas.getContext('2d');
-const {snapCoordinate,moveLayerPrecisely,printPreflight,safePrintDpi}=await import('./src/premium-p4.js?v=fep-c406666c4070955c');
+const {snapCoordinate,moveLayerPrecisely,printPreflight,safePrintDpi}=await import('./src/premium-p4.js?v=fep-538707ee4be47b5c');
 let dragStart=null,gestureHistory=false,importGeneration=0;
 const canvasPointers=new Map();let pinchGesture=null;
 let precisionSnapEnabled=false;
@@ -728,7 +728,7 @@ function focusPrintEdge(edge){
 
 function init3D(){textileMaps=createTextileMaps(THREE);const node=$('viewer');scene=new THREE.Scene();scene.background=new THREE.Color('#17253a');camera=new THREE.PerspectiveCamera(40,Math.max(1,node.clientWidth)/Math.max(1,node.clientHeight),.1,100);camera.position.set(0,1,5.7);renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(Math.max(1,node.clientWidth),Math.max(1,node.clientHeight));node.appendChild(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',ev=>{ev.preventDefault();notify('Se interrumpió el motor gráfico. Puedes recargar la página después de guardar tu proyecto.');});renderer.domElement.addEventListener('webglcontextrestored',()=>{requestAnimationFrame(()=>resync3D());});controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=2.5;controls.maxDistance=11;controls.addEventListener('change',()=>{if(!recording&&!photoBusy&&scene&&editorMode==='product')renderer.render(scene,camera)});scene.add(new THREE.HemisphereLight(0xffffff,0x65738a,2));let light=new THREE.DirectionalLight(0xffffff,2.8);light.position.set(2,4,5);scene.add(light);let light2=new THREE.DirectionalLight(0xffffff,1);light2.position.set(-3,2,-4);scene.add(light2);texture=new THREE.CanvasTexture(textureCanvas);texture.colorSpace=THREE?.SRGBColorSpace;texture.wrapS=THREE.ClampToEdgeWrapping;texture.wrapT=THREE.ClampToEdgeWrapping;texture.flipY=true;texture.needsUpdate=true;if(editorMode==='product')buildModel();else $('profileStatus').dataset.state='ready';function animate(){animRequest=requestAnimationFrame(animate);if(!recording&&!photoBusy&&editorMode==='product')controls.update()}animate();const resize=()=>{if(recording||photoBusy)return;const w=node.clientWidth,h=node.clientHeight;if(w<1||h<1)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.render(scene,camera)};resizeViewer=resize;typeof ResizeObserver==='function'?new ResizeObserver(resize).observe(node):window.addEventListener('resize',resize)}
 async function loadProductGLB(profile,root,bodyMaterial,printMaterial){
- try{const {GLTFLoader}=await import('./vendor/GLTFLoader.js?v=fep-c406666c4070955c');const loader=new GLTFLoader();let gltf;try{gltf=await deadline(loader.loadAsync(profile.url),15000,'No respondió el modelo GLB')}catch(error){if(!profile.gltfURL)throw error;gltf=await deadline(loader.loadAsync(profile.gltfURL),15000,'No respondió el modelo glTF de respaldo')}
+ try{const {GLTFLoader}=await import('./vendor/GLTFLoader.js?v=fep-538707ee4be47b5c');const loader=new GLTFLoader();let gltf;try{gltf=await deadline(loader.loadAsync(profile.url),15000,'No respondió el modelo GLB')}catch(error){if(!profile.gltfURL)throw error;gltf=await deadline(loader.loadAsync(profile.gltfURL),15000,'No respondió el modelo glTF de respaldo')}
   if(root!==modelRoot){gltf.scene.traverse(o=>{o.geometry?.dispose();if(o.material)for(const m of(Array.isArray(o.material)?o.material:[o.material]))m.dispose()});bodyMaterial.dispose();printMaterial.dispose();return}
   gltf.scene.scale.setScalar(profile.worldScale);printMaterial.map=texture;printMaterial.needsUpdate=true;let printMeshes=0;
   gltf.scene.traverse(mesh=>{if(!mesh.isMesh)return;const old=mesh.material;if(profile.multiZone){const def=zonesFor(profile.id).find(z=>z.mesh===mesh.name);mesh.material=textileMaps.material(profile.id,def?.id,$('productColor').value,mesh.name);const v=PRODUCT_VARIANTS[materialVariant];if(materialVariant!=='original'){mesh.material.roughness=v.roughness;mesh.material.metalness=v.metalness}if(def)printMeshes++;}else if(mesh.name===profile.printMesh){printMeshes++;mesh.material=printMaterial;mesh.scale.set(Math.min(1,documentWidth/profile.printCm[0]),Math.min(1,documentHeight/profile.printCm[1]),1)}else mesh.material=bodyMaterial;for(const material of(Array.isArray(old)?old:[old]))material.dispose()});
@@ -1267,7 +1267,7 @@ function deadline(promise,ms,message){let timer;return Promise.race([promise,new
 
 async function loadStickers(){
  try{
-  const [catalog,geometry]=await Promise.all([import('./src/stickers.js?v=fep-c406666c4070955c'),import('./src/sticker-renderer.js?v=fep-c406666c4070955c')]);stickerGeometry=geometry;stickerPainter=geometry.paintSticker;const uiModule=await import('./src/sticker-controls.js?v=fep-c406666c4070955c');
+  const [catalog,geometry]=await Promise.all([import('./src/stickers.js?v=fep-538707ee4be47b5c'),import('./src/sticker-renderer.js?v=fep-538707ee4be47b5c')]);stickerGeometry=geometry;stickerPainter=geometry.paintSticker;const uiModule=await import('./src/sticker-controls.js?v=fep-538707ee4be47b5c');
   stickerController=uiModule.createStickerControls({selected:()=>elements[selected],dimensions:cmPrint,busy:()=>recovering,notify,insert:definition=>{
    if(recovering)return;if(elements.length>=500){notify('Máximo 500 capas');return}
    const layer={type:'sticker',stickerId:definition.id,stickerName:definition.name,x:.5,y:.5,...initialLayerSize(.28,.75),color:'#e6eef9',outlineColor:'#52697e',outlineWidth:definition.shapes[0].stroke?1.5:0,rotation:0,flipX:false,flipY:false,shadow:false,...(definition.textBox?{label:{text:'',size:14,color:'#172b4d'}}:{})};validateStickerLayer(layer);addHistory();elements.push(layer);selected=elements.length-1;loadSelectedTextIntoInputs();updateImageControls();draw();requestAnimationFrame(()=>resync3D({resetView:true,selectedObject:true}));notify('Sticker añadido: '+definition.name)

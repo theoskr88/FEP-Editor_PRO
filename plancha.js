@@ -1,7 +1,7 @@
-import {safePrintDpi} from './src/premium-p4.js?v=fep-c406666c4070955c';
-import {packSheets,printQuality,printSettings,readPrintDpi,PRINT_LIMITS} from './src/print-layout.js?v=fep-c406666c4070955c';
-import {pdfPrintJob} from './src/print-pdf.js?v=fep-c406666c4070955c';
-import {imageInfo} from './src/assets.js?v=fep-c406666c4070955c';
+import {safePrintDpi} from './src/premium-p4.js?v=fep-538707ee4be47b5c';
+import {packSheets,printQuality,printSettings,readPrintDpi,PRINT_LIMITS} from './src/print-layout.js?v=fep-538707ee4be47b5c';
+import {pdfPrintJob} from './src/print-pdf.js?v=fep-538707ee4be47b5c';
+import {imageInfo} from './src/assets.js?v=fep-538707ee4be47b5c';
 /* Plancha de impresión — V0.9.0, independiente del visor 3D. */
 const el=id=>document.getElementById(id);
 const sheetPixelLimit=()=>window.FEP_NATIVE?.isNative?4_000_000:40_000_000;
@@ -28,8 +28,8 @@ function findSpace(item,existing=items){const settings=printSettings(dims()),{ma
  for(const y of ys.sort((a,b)=>a-b))for(const x of xs.sort((a,b)=>a-b)){if(x+item.w+pad>w-margin+1e-6||y+item.h+pad>h-margin+1e-6)continue;const v={...item,x,y,page:currentPage};if(!printQuality([...others,v],settings).errors.length)return{x,y}}
  return{x:margin+pad,y:h+pad};}
 function selectItem(i){selected=i;const item=items[i];el('sheetSelectedName').textContent=item?item.name:'Ninguna';
- for(const [field,key] of [['sheetX','x'],['sheetY','y'],['sheetW','w'],['sheetH','h']]){el(field).disabled=!item;el(field).value=item?Number(item[key].toFixed(4)):'';}
- for(const id of ['sheetDuplicate','sheetCopiesAdd','sheetRotate','sheetRemove'])el(id).disabled=!item;
+ for(const [field,key] of [['sheetX','x'],['sheetY','y'],['sheetW','w'],['sheetH','h']]){el(field).disabled=exportBusy||!item;el(field).value=item?Number(item[key].toFixed(4)):'';}
+ for(const id of ['sheetDuplicate','sheetCopiesAdd','sheetRotate','sheetRemove'])el(id).disabled=exportBusy||!item;
  draw();}
 function addItem(item){const unique=new Map(items.map(v=>[v.url,v.img.naturalWidth*v.img.naturalHeight]));if([...unique.values()].reduce((a,b)=>a+b,0)+item.img.naturalWidth*item.img.naturalHeight>maxImagePixels()){URL.revokeObjectURL(item.url);throw Error('El trabajo supera el límite seguro de imágenes de este dispositivo')}if(items.length>=PRINT_LIMITS.items){URL.revokeObjectURL(item.url);throw Error('Máximo 500 piezas por trabajo')}let position;try{position=findSpace(item)}catch(e){URL.revokeObjectURL(item.url);throw e}item.x=position.x;item.y=position.y;items.push(item);selectItem(items.length-1);
  const {w,h}=dims();if(item.x+item.w>w||item.y+item.h>h)msg('La pieza no cabe en esta hoja: usa un papel mayor u organiza las piezas.',true);else msg('Pieza añadida a la plancha: '+item.name);}
