@@ -4,6 +4,9 @@ concurrency:
   cancel-in-progress: true
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - desarrollo/fep-editor-pro-premium-final
   push:
     branches:
       - desarrollo/fep-editor-pro-premium-final
@@ -25,12 +28,17 @@ on:
       - 'package-lock.json'
 jobs:
   android-debug:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'release/rc2-premium-estable')
     runs-on: ubuntu-24.04
+    env:
+      FEP_RC2: ${{ github.ref == 'refs/heads/release/rc2-premium-estable' || github.event_name == 'pull_request' }}
     permissions:
       contents: write
       actions: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: ${{ github.event_name != 'pull_request' }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -237,7 +245,7 @@ jobs:
             exit 1
           fi
       - name: Retrieve previous Premium APK for upgrade verification
-        if: github.ref == 'refs/heads/release/rc2-premium-estable'
+        if: env.FEP_RC2 == 'true'
         uses: actions/download-artifact@v4
         with:
           name: fep-editor-pro-android-debug
@@ -246,7 +254,7 @@ jobs:
           github-token: ${{ github.token }}
       - name: Verify RC2 upgrade identity
         id: rc2-identity
-        if: github.ref == 'refs/heads/release/rc2-premium-estable'
+        if: env.FEP_RC2 == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -266,6 +274,7 @@ jobs:
           current_badging=$("$tools/aapt" dump badging "$current")
           grep -Fq "package: name='com.fep.editorpro'" <<< "$previous_badging"
           grep -Fq "package: name='com.fep.editorpro'" <<< "$current_badging"
+          grep -Fq "versionName='0.9.10-premium'" <<< "$previous_badging"
           grep -Fq "versionName='0.9.11-premium-rc2'" <<< "$current_badging"
           previous_code=$(sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$previous_badging")
           current_code=$(sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$current_badging")
@@ -275,8 +284,9 @@ jobs:
           checksum=$(sha256sum "$current" | cut -d " " -f 1)
           printf "%s  app-debug.apk\n" "$checksum" | tee -a rc2-upgrade.txt
           printf "sha256=%s\n" "$checksum" >> "$GITHUB_OUTPUT"
+          echo "::notice::APK RC2 $previous_code → $current_code, SHA-256 $checksum"
       - name: Upload RC2 APK verified against previous Premium
-        if: github.ref == 'refs/heads/release/rc2-premium-estable' && success()
+        if: env.FEP_RC2 == 'true' && success()
         uses: actions/upload-artifact@v4
         with:
           name: fep-editor-pro-0.9.11-premium-rc2-${{ steps.rc2-identity.outputs.sha256 }}
@@ -285,13 +295,13 @@ jobs:
             android/app/build/outputs/apk/debug/app-debug.apk
             rc2-upgrade.txt
       - name: Enable KVM for RC2 in-place upgrade test
-        if: github.ref == 'refs/heads/release/rc2-premium-estable'
+        if: env.FEP_RC2 == 'true'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Test Android in-place upgrade and project retention
-        if: github.ref == 'refs/heads/release/rc2-premium-estable'
+        if: env.FEP_RC2 == 'true'
         uses: reactivecircus/android-emulator-runner@v2
         env:
           FEP_PREVIOUS_APK: ${{ steps.rc2-identity.outputs.previous_apk }}
@@ -307,7 +317,7 @@ jobs:
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -partition-size 2048
           script: bash -o pipefail -c "node scripts/android-rc2-upgrade.mjs | tee rc2-emulator.txt"
       - name: Build signed release APK and Play App Bundle when secrets exist
-        if: github.ref != 'refs/heads/release/rc2-premium-estable'
+        if: env.FEP_RC2 != 'true'
         shell: bash
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -367,7 +377,7 @@ jobs:
           unzip -l "$apk" | grep -q 'AndroidManifest.xml'
           sha256sum "$apk" > app-debug.apk.sha256
       - name: Upload signed release artifacts if configured
-        if: github.ref != 'refs/heads/release/rc2-premium-estable' && success()
+        if: env.FEP_RC2 != 'true' && success()
         uses: actions/upload-artifact@v4
         with:
           name: fep-editor-pro-p6-signed-release
@@ -378,7 +388,7 @@ jobs:
             release-checksums.sha256
             android-release-build.log
       - name: Upload debug APK and logs
-        if: github.ref != 'refs/heads/release/rc2-premium-estable' && always()
+        if: env.FEP_RC2 != 'true' && always()
         uses: actions/upload-artifact@v4
         with:
           name: fep-editor-pro-android-debug
@@ -390,7 +400,7 @@ jobs:
             offline-manifest.json
             debug-signing-fingerprint.txt
       - name: Upload RC2 build evidence
-        if: github.ref == 'refs/heads/release/rc2-premium-estable' && always()
+        if: env.FEP_RC2 == 'true' && always()
         uses: actions/upload-artifact@v4
         with:
           name: fep-rc2-android-evidence

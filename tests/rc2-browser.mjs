@@ -45,10 +45,45 @@ try{
   window.open=()=>{opened=true;throw Error('Unexpected window.open')};
   window.FEP_NATIVE={isNative:true,saveBlob:async(blob,name)=>{saved={blob,name};return {bytes:blob.size}}};
   await print.onclick();
+  delete window.FEP_NATIVE;
   const pdf=saved&&saved.name.endsWith('_trabajo.pdf')&&(await saved.blob.text()).startsWith('%PDF');
   return {renders:rendersBeforePrint,refusedUpdate,released,shortcutBlocked:before===after,atomic,opened,pdf};
  });
  assert.deepEqual(result,{renders:1,refusedUpdate:true,released:true,shortcutBlocked:true,atomic:true,opened:false,pdf:true});
+ await page.locator('#sheetClose').click();
+ const photograph=await page.evaluate(()=>{
+  const canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;
+  const context=canvas.getContext('2d');
+  context.fillStyle='white';context.fillRect(0,0,320,240);
+  context.fillStyle='red';context.fillRect(60,40,200,160);
+  return canvas.toDataURL('image/png').split(',')[1];
+ });
+ await page.locator('#imageFile').setInputFiles({name:'uniform.png',mimeType:'image/png',buffer:Buffer.from(photograph,'base64')});
+ await page.waitForFunction(()=>window.__audit.state().elements.some(layer=>layer.type==='image'));
+ const photoTest=await page.evaluate(async()=>{
+  const current=()=>window.__audit.state().elements.find(layer=>layer.type==='image').data;
+  const original=current(),encode=HTMLCanvasElement.prototype.toDataURL;
+  const remove=document.getElementById('removeUniformBg').onclick;
+  let temporary;
+  HTMLCanvasElement.prototype.toDataURL=function(...args){
+   if(this.width===320&&this.height===240){
+    temporary=this;
+    return 'data:image/png;base64,'+'A'.repeat(4*Math.ceil((10*1024*1024+3)/3));
+   }
+   return encode.apply(this,args);
+  };
+  let oversizedRejected=false;
+  try{
+   await remove();
+   oversizedRejected=current()===original&&temporary?.width===1;
+  }finally{HTMLCanvasElement.prototype.toDataURL=encode}
+  await remove();
+  const image=new Image();image.src=current();await image.decode();
+  const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+  const context=canvas.getContext('2d');context.drawImage(image,0,0);
+  return {oversizedRejected,transparent:context.getImageData(0,0,1,1).data[3]===0,keptRed:context.getImageData(160,120,1,1).data[0]===255};
+ });
+ assert.deepEqual(photoTest,{oversizedRejected:true,transparent:true,keptRed:true});
  assert.deepEqual(harness.errors,[]);
- console.log('RC2 Chromium: bloqueo de plancha y actualización, atajo Eliminar aislado, liberación tras fallo, zonas atómicas y PDF mediante puente Android simulado.');
+ console.log('RC2 Chromium: bloqueo de plancha y actualización, atajo Eliminar aislado, liberación tras fallo, zonas atómicas, PDF mediante puente Android simulado y 10 MiB al quitar fondo.');
 }finally{await harness.close()}
