@@ -1,5 +1,5 @@
 {
-  "build": "fep-7f64b59bce007c10",
+  "build": "fep-881099a5906b68b4",
   "legacy": {
     "fep-1a3de09befbf814e": {
       "build": "fep-1a3de09befbf814e",
@@ -768,15 +768,15 @@
   "files": [
     {
       "path": "app.js",
-      "sha256": "24c0a1efc0ca2be5157db175086f5b2e2daac304c0b9d0740e89a35bcac6f7a1"
+      "sha256": "78d46c0d7f3e17b73d6a6be818cdec5ea4e03b4a8d9332caef7fbf2c26af89e1"
     },
     {
       "path": "index.html",
-      "sha256": "3af77175214ef5c2fd329f31dd051cb2d6a74870fa4fb8188265fb95cdd5e79b"
+      "sha256": "c6acb2028a446e28f27c4c35b47d9c178488d10d29335ec3296cace9af43efa2"
     },
     {
       "path": "plancha.js",
-      "sha256": "8578049e58dc73dc611f8800ad266468213fdae0e6dac485d7643d5a0aa8b783"
+      "sha256": "85467e3696acb4992f9bcc6c4efd6a6a3ddd4832ae8fa70aab2e32d394c19cc8"
     },
     {
       "path": "src/assets.js",
@@ -784,7 +784,7 @@
     },
     {
       "path": "src/bootstrap.js",
-      "sha256": "778ff354929f0859dc1c22a9c34494693087458df2647158f773d98204cc8720"
+      "sha256": "04ba4298ede43976e774caa296b45f31101ee5e88111fc590c913b88511beaa1"
     },
     {
       "path": "src/brand/README.md",
@@ -796,7 +796,7 @@
     },
     {
       "path": "src/creative-controls.js",
-      "sha256": "44216a301ee9bbd2e0639f2561387085fb2b434c09ddfd2225f777d7490fd88c"
+      "sha256": "a86c03e5001f52d9467836935952601cc4080db44b2752571c297c0efd1e498e"
     },
     {
       "path": "src/creative.js",
@@ -808,19 +808,19 @@
     },
     {
       "path": "src/free-controls.js",
-      "sha256": "654cbdddbebc06199bf738291e26865aff992308eaec30dc817f6ddffba946b9"
+      "sha256": "6455e5c2eabfd1abb87753fbbc99549a1e8dabd35932b78ce0ca9ab411c298d6"
     },
     {
       "path": "src/free-design.js",
-      "sha256": "f76037a347bdfe1b27dfe3337bf8025d6cb4eee0a91ff87fdf528c0d3e7ff88c"
+      "sha256": "b3a2f560e61b1ed3b4d29f634a7292b68cdf6d6836284d66e1ad590b9244a2e6"
     },
     {
       "path": "src/glitter-cache.js",
-      "sha256": "06da94c2d117aa1c2864e1b635c72528c46f19aef2caf7fed6eb0310e04fb3d0"
+      "sha256": "25bef3ad4bf2feffc1e0f4ccc1be74f8762d8f21739904a041e9d7e8be81488d"
     },
     {
       "path": "src/glitter-controls.js",
-      "sha256": "14cce8cf06b6a724ff67e1d099610c34576f74128720bfcc3cb2d445bad8de85"
+      "sha256": "07c938c7ab68133940dea23d8b56fca961df5bcaceca43b1f40b217e3f875fb9"
     },
     {
       "path": "src/glitter.js",
@@ -832,7 +832,7 @@
     },
     {
       "path": "src/imports.js",
-      "sha256": "8ce1be5ff7ce57080f0b4edc024ecf22c5f132b25cf9457edaca73d0f7541b77"
+      "sha256": "18395d4db1a4014e367c614d88d5cec3eea7f5133458c6d3aebe643bd1fb6810"
     },
     {
       "path": "src/interface.css",
@@ -844,7 +844,7 @@
     },
     {
       "path": "src/layer-ui.js",
-      "sha256": "afd7dd5627b9d1eca4e9bb2d1f881573ec252898bef9932d75ba9686559dc289"
+      "sha256": "6e85708456a5ece8c0be305444dfdc508e4d3e944cee3219eb664d1a74e1bcfb"
     },
     {
       "path": "src/local-operation.js",
@@ -852,7 +852,7 @@
     },
     {
       "path": "src/mockup-controls.js",
-      "sha256": "306d78e8429ce1e11cb77ca6569b85b2ab2572855fa53ef0d347731851acce58"
+      "sha256": "8bb34c31ae348cc1c621e1cf571940de55ad25b24a0266f6cdc14197283db6b6"
     },
     {
       "path": "src/mockup-scenes.js",
@@ -888,7 +888,7 @@
     },
     {
       "path": "src/premium-p6.js",
-      "sha256": "41f05ceba665e112e337b8815f9e8555ed583a64481c38d0757c1ca6ed473c66"
+      "sha256": "c458c5015f0ee15c4eee351637100449b9ac6f53eb33bb4c3f29ec13e2dd0187"
     },
     {
       "path": "src/premium-p7-typography.js",
@@ -912,7 +912,7 @@
     },
     {
       "path": "src/product-profiles.js",
-      "sha256": "d06b5177ab6f64d99ce812aa08a7547112e934f1f58c9bdde1bad6a0f832de7f"
+      "sha256": "6a773304890af73c5a128bf599afbe5748381aa41694093fc7b4386f3fc3ea5b"
     },
     {
       "path": "src/project-manager.js",
@@ -920,19 +920,19 @@
     },
     {
       "path": "src/project.js",
-      "sha256": "f13ef64ace85ee72c073fbbf0a007d2b2eadc3869f686c218ace788bbf903560"
+      "sha256": "a1c297dd4d39e438d3d4004eaa55cb1dd4227539eddbb45884aa5ec8e249fbc9"
     },
     {
       "path": "src/projects.js",
-      "sha256": "6efacc328bf7471908484ad84e3206e49b1edb7f35f48e5c8a5fbaebd2baa999"
+      "sha256": "5fbe1c1ceb7a5d376a5647634bac7dabb12bca40c6197cb20138b389b228fefb"
     },
     {
       "path": "src/sticker-controls.js",
-      "sha256": "95480387d518a4d8834ce71710fd2979cc3470173f35b2dca7e4b0de711ef26e"
+      "sha256": "faaa431c62e9134da5ac5ea108978b23de0b1be5527b705d14014d4556c5580e"
     },
     {
       "path": "src/sticker-renderer.js",
-      "sha256": "d6b2d99a154536b81846f6fd2a66cb006016b87e553ade2f2ca7608263319580"
+      "sha256": "dab119044a00454be2461d4b3579771eb4d5101c3a4fa9302742bc9bd4b29f6d"
     },
     {
       "path": "src/stickers.js",
@@ -940,19 +940,19 @@
     },
     {
       "path": "src/textile-materials.js",
-      "sha256": "a44b288e7be88c52610ee460dd59df8285d8c894a1d0e701db4489d27d83977f"
+      "sha256": "21692e64b0e4c17012fe1ed16c945d248f7e9564d622ef46a46961265b8068d2"
     },
     {
       "path": "src/vector-controls.js",
-      "sha256": "a0d04bed817abad205b0799ebb8a57513431e23570f49c3b9864954c3cd6594d"
+      "sha256": "be1851c3628907b4c19b8a2082b411af58ff74e37fce05451e0d0a8e369fe78d"
     },
     {
       "path": "src/vector.js",
-      "sha256": "184d800c34f7ee1f951cbd0bda58aee795421529e622e4d7d11d71a6f75093d4"
+      "sha256": "9956db76eccf9dec255a5199ee83efaadc267befa3a3bc7b84ea61c2a8f1192a"
     },
     {
       "path": "src/video-frames.js",
-      "sha256": "c735fdf6705d1098d6715c16d6d90cf08c742ad2e23f4e90846d5c9f96ad47e0"
+      "sha256": "8bb6f4ab5c35de2f00a79c18e666da5bc1f101fb2072e1408aacbc4d694644a6"
     },
     {
       "path": "src/zip-read.js",
