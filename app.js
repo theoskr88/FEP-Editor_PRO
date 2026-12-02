@@ -578,12 +578,22 @@ async function pdfAtPhysicalSize(canvas,wCm,hCm){
   append(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${startxref}\n%%EOF\n`);
   return new Blob(parts,{type:'application/pdf'});
 }
-$('exportPrint').onclick=async()=>{
-  try{const {w,h}=cmPrint(),zoneTag=zoneSuffix();const canvas=renderToExportCanvas(getMirrorMode());const blob=await canvasBlob(canvas,'image/png');
+let exportBusy=false;
+const exportButtons=()=>['exportPrint','exportJpg','exportPDF'].map($).filter(Boolean);
+async function withPrintExport(run){
+ if(exportBusy)return;
+ exportBusy=true;const buttons=exportButtons(),previous=buttons.map(b=>b.disabled);
+ buttons.forEach(b=>b.disabled=true);
+ try{await run()}finally{exportBusy=false;buttons.forEach((b,i)=>b.disabled=previous[i])}
+}
+$('exportPrint').onclick=()=>withPrintExport(async()=>{
+  let canvas=null;
+  try{const {w,h}=cmPrint(),zoneTag=zoneSuffix();canvas=renderToExportCanvas(getMirrorMode());const blob=await canvasBlob(canvas,'image/png');
     const dpi=printDpi();
     if(await saveBlob(pngWithDpi(await blob.arrayBuffer(),dpi),`impresion_${w}x${h}cm_${getMirrorMode()}${zoneTag}_${dpi}ppp.png`)) notify(`PNG guardado: ${w} × ${h} cm a ${dpi} ppp (${canvas.width} × ${canvas.height} píxeles).`);
   }catch(e){notify('Error PNG: '+e.message)}
-};
+  finally{if(canvas)canvas.width=canvas.height=1}
+});
 let baseMat,modelRoot,modelUVs=[];
 // Efectos no destructivos: se visualizan exclusivamente en el modelo 3D.
 let finishMode='standard';
@@ -873,22 +883,28 @@ $('exportMockup').onclick=async()=>{
  finally{renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);camera.aspect=aspect;camera.updateProjectionMatrix();controls.enabled=enabled;if(show){$('showGuides').checked=true;buildModel()}photoBusy=false;resizeViewer();update3DControls();requestAnimationFrame(()=>resync3D({silent:true}))}
 };
 
-$('zoneViews').onclick=async()=>{if(!renderer||recording||photoBusy||zoneBusy||!zoneProduct)return;photoBusy=true;zoneBusy=true;update3DControls();const locked=[...document.querySelectorAll('button,input,select')].map(n=>[n,n.disabled]);for(const [n]of locked)n.disabled=true;const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),aspect=camera.aspect,position=camera.position.clone(),target=controls.target.clone(),enabled=controls.enabled,product=zoneProduct;try{controls.enabled=false;await waitForProduct();await sceneController.ready();const requestedWidth=sceneSettings.photoWidth,width=window.FEP_NATIVE?.isNative?Math.min(1920,requestedWidth):requestedWidth,height=Math.round(width*9/16),files=[];renderer.setPixelRatio(1);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();for(const def of zonesFor(product)){camera.position.set(...def.camera);camera.lookAt(0,0,0);fitTextileView();renderer.render(scene,camera);files.push({name:def.id+'-mockup.png',data:await canvasBlob(renderer.domElement,'image/png')})}if(await saveBlob(await zipFiles(files),product+'-vistas-HD.zip'))notify('Vistas HD guardadas con todas las zonas diseñadas')}catch(error){notify('No se pudieron exportar las vistas: '+error.message)}finally{renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);camera.aspect=aspect;camera.updateProjectionMatrix();camera.position.copy(position);controls.target.copy(target);controls.enabled=enabled;photoBusy=false;zoneBusy=false;for(const [n,disabled]of locked)n.disabled=disabled;controls.update();resizeViewer();update3DControls()}};
+$('zoneViews').onclick=async()=>{if(!renderer||recording||photoBusy||zoneBusy||!zoneProduct)return;photoBusy=true;zoneBusy=true;update3DControls();const locked=[...document.querySelectorAll('button,input,select')].map(n=>[n,n.disabled]);for(const [n]of locked)n.disabled=true;const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),aspect=camera.aspect,position=camera.position.clone(),target=controls.target.clone(),enabled=controls.enabled,product=zoneProduct;try{controls.enabled=false;await waitForProduct();await sceneController.ready();const requestedWidth=sceneSettings.photoWidth,width=window.FEP_NATIVE?.isNative?Math.min(1920,requestedWidth):requestedWidth,height=Math.round(width*9/16),files=[];renderer.setPixelRatio(1);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();for(const def of zonesFor(product)){camera.position.set(...def.camera);camera.lookAt(0,0,0);fitTextileView();renderer.render(scene,camera);const png=await canvasBlob(renderer.domElement,'image/png');
+ validatePngBytes(await png.arrayBuffer());
+ files.push({name:def.id+'-mockup.png',data:png})}if(await saveBlob(await zipFiles(files),product+'-vistas-HD.zip'))notify('Vistas HD guardadas con todas las zonas diseñadas')}catch(error){notify('No se pudieron exportar las vistas: '+error.message)}finally{renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);camera.aspect=aspect;camera.updateProjectionMatrix();camera.position.copy(position);controls.target.copy(target);controls.enabled=enabled;photoBusy=false;zoneBusy=false;for(const [n,disabled]of locked)n.disabled=disabled;controls.update();resizeViewer();update3DControls()}};
 
 // V0.8: herramientas de exportación y presentación sin servidor ni pagos.
 $('viewerBackground').addEventListener('change',e=>{if(scene)scene.background=new THREE.Color(e.target.value)});
 $('showGuides').addEventListener('change',()=>{preferredGuides=$('showGuides').checked;buildModel()});
-$('exportJpg').addEventListener('click',async()=>{
-  try{const {w,h}=cmPrint(),c=renderToExportCanvas(getMirrorMode()),zoneTag=zoneSuffix(),output=zoneProduct?whiteCanvas(c):c,raw=await canvasBlob(output,'image/jpeg',.97);if(output!==c)output.width=output.height=1;
+$('exportJpg').addEventListener('click',()=>withPrintExport(async()=>{
+  let c=null,output=null;
+  try{const {w,h}=cmPrint(),zoneTag=zoneSuffix();c=renderToExportCanvas(getMirrorMode());output=zoneProduct?whiteCanvas(c):c;const raw=await canvasBlob(output,'image/jpeg',.97);
     const dpi=printDpi();
     if(await saveBlob(jpegWithDpi(await raw.arrayBuffer(),dpi),`impresion_${w}x${h}cm_${getMirrorMode()}${zoneTag}_${dpi}ppp.jpg`)) notify(`JPEG guardado: ${w} × ${h} cm a ${dpi} ppp (${c.width} × ${c.height} píxeles).`);
   }catch(e){notify('Error JPEG: '+e.message)}
-});
-$('exportPDF').addEventListener('click',async()=>{
-  try{const {w,h}=cmPrint(),c=renderToExportCanvas(getMirrorMode()),zoneTag=zoneSuffix();
+  finally{if(output&&output!==c)output.width=output.height=1;if(c)c.width=c.height=1}
+}));
+$('exportPDF').addEventListener('click',()=>withPrintExport(async()=>{
+  let c=null;
+  try{const {w,h}=cmPrint(),zoneTag=zoneSuffix();c=renderToExportCanvas(getMirrorMode());
     if(await saveBlob(await pdfAtPhysicalSize(c,w,h),`impresion_${w}x${h}cm_${getMirrorMode()}${zoneTag}_escala-real.pdf`)) notify(`PDF guardado con página de ${w} × ${h} cm. Imprimir al 100 %, sin ajustar a página.`);
   }catch(e){notify('Error PDF: '+e.message)}
-});
+  finally{if(c)c.width=c.height=1}
+}));
 // Video local: registra el propio WebGL canvas, sin enviar fotos al servidor.
 let recording=false,recordingAbort;const cancelVideo=document.createElement('button');cancelVideo.id='cancelVideo';cancelVideo.type='button';cancelVideo.hidden=true;cancelVideo.textContent='Cancelar video';$('exportVideo').after(cancelVideo);cancelVideo.onclick=()=>recordingAbort?.abort();
 $('exportVideo').addEventListener('click',async()=>{
@@ -966,7 +982,7 @@ freeController=createFreeControls({
 vectorController=createVectorControls({
  state:()=>({elements,selected,w:documentWidth,h:documentHeight,canvasWidth:canvas.width}),notify,
  commit:(layer,{replace=false,hideOriginal=false}={})=>{validateVector(layer);if(!replace&&elements.length>=500)throw Error('Máximo 500 capas');const candidate=replace?elements.map((e,i)=>i===selected?layer:e):[...elements,layer];enforceDocumentBudget(candidate);addHistory();if(hideOriginal&&elements[selected])elements[selected].visible=false;if(replace)elements[selected]=layer;else{elements.push(layer);selected=elements.length-1}draw()},
- exportSVG:cutOnly=>{const result=exportVectorSVG(projectSnapshot(),{cutOnly,mirror:getMirrorMode()==='espejo',canvasWidth:canvas.width,getSticker,getRaster:e=>{const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;paintDesign(c.getContext('2d'),c.width,c.height,{transparent:true,onlyLayer:{...e,opacity:1}});return c.toDataURL()}});saveBlob(new Blob([result.svg],{type:'image/svg+xml'}),cutOnly?'fep-corte.svg':'fep-impresion-corte.svg');notify('SVG con medidas físicas generado. '+(cutOnly?'Solo líneas de corte; imágenes excluidas.':'Gráficos imprimibles y corte en grupos separados.'))}
+ exportSVG:cutOnly=>withPrintExport(async()=>{const result=exportVectorSVG(projectSnapshot(),{cutOnly,mirror:getMirrorMode()==='espejo',canvasWidth:canvas.width,getSticker,getRaster:e=>{const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;paintDesign(c.getContext('2d'),c.width,c.height,{transparent:true,onlyLayer:{...e,opacity:1}});return c.toDataURL()}});saveBlob(new Blob([result.svg],{type:'image/svg+xml'}),cutOnly?'fep-corte.svg':'fep-impresion-corte.svg');notify('SVG con medidas físicas generado. '+(cutOnly?'Solo líneas de corte; imágenes excluidas.':'Gráficos imprimibles y corte en grupos separados.'))})
 });
 creativeController=createCreativeControls({state:()=>({elements,selected,w:documentWidth,h:documentHeight}),notify,
  apply:patch=>{const current=elements[selected];if(!current||current.locked)throw Error('Selecciona una capa desbloqueada');const next={...current,...patch};for(const key of ['gradient','typography','crop','mask','repeat'])if(next[key]===null)delete next[key];validateCreative(next);const list=elements.map((e,i)=>i===selected?next:e);validatePatternBudget(list,documentWidth,documentHeight);addHistory();elements[selected]=next;draw();updateImageControls()},
