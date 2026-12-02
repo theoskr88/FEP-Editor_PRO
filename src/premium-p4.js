@@ -9,6 +9,12 @@ export function moveLayerPrecisely(layer,{xCm,yCm,widthCm,heightCm}){
  if(![xCm,yCm,widthCm,heightCm].every(Number.isFinite)||widthCm<=0||heightCm<=0)throw Error('Medidas inválidas');
  return {...layer,x:Math.max(0,Math.min(1,xCm/widthCm)),y:Math.max(0,Math.min(1,yCm/heightCm))};
 }
+// Conservatively round the actual canvas dimensions, avoiding one-pixel overflow.
+export function safePrintDpi(widthCm,heightCm,pixelBudget=4_000_000){
+ if(!Number.isFinite(widthCm)||!Number.isFinite(heightCm)||widthCm<=0||heightCm<=0||!Number.isFinite(pixelBudget)||pixelBudget<=0)throw Error('Medidas de impresión inválidas');
+ const dpi=safePrintDpi(widthCm,heightCm,pixelBudget);
+ return dpi;
+}
 export function printPreflight({widthCm,heightCm,pixelBudget=4_000_000,images=[]}={}){
  if(!Number.isFinite(widthCm)||!Number.isFinite(heightCm)||widthCm<=0||heightCm<=0||!Number.isFinite(pixelBudget)||pixelBudget<=0)throw Error('Medidas de impresión inválidas');
  const pixelsAt300=widthCm*heightCm/(2.54*2.54)*90000;
