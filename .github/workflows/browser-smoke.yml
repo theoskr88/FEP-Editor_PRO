@@ -1,0 +1,51 @@
+name: FEP Editor PRO — Premium browser smoke
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - desarrollo/fep-editor-pro-premium-final
+    paths:
+      - '.github/workflows/browser-smoke.yml'
+      - 'app.js'
+      - 'index.html'
+      - 'plancha.js'
+      - 'src/**'
+      - 'vendor/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+jobs:
+  browser-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install headless Chromium and system libraries
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Finalize exact offline asset hashes for browser
+        run: python3 scripts/finalize-offline.py
+      - name: Run real Chromium 2D and export regression suite
+        env:
+          CI: 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export FEP_CHROMIUM="$(node --input-type=module -e "import {chromium} from 'playwright-core';process.stdout.write(chromium.executablePath())")"
+          test -x "$FEP_CHROMIUM"
+          npm run test:regressions
+      - name: Upload browser evidence and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fep-premium-browser-evidence
+          path: docs/evidence/
+          if-no-files-found: ignore
