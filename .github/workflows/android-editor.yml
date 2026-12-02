@@ -55,6 +55,7 @@ jobs:
           echo "Android SDK: ${ANDROID_HOME}"
       # Internal debug builds only. Not for production releases.
       - name: Restore Android test signing certificate
+        id: test-key-cache
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
@@ -256,6 +257,8 @@ jobs:
         id: rc2-identity
         if: env.FEP_RC2 == 'true'
         shell: bash
+        env:
+          CACHE_HIT: ${{ steps.test-key-cache.outputs.cache-hit }}
         run: |
           set -euo pipefail
           tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
@@ -266,10 +269,20 @@ jobs:
           current=android/app/build/outputs/apk/debug/app-debug.apk
           "$tools/apksigner" verify --print-certs "$previous" > previous-signing.txt
           "$tools/apksigner" verify --print-certs "$current" > rc2-signing.txt
-          if ! diff -u <(grep 'certificate SHA-256 digest:' previous-signing.txt) <(grep 'certificate SHA-256 digest:' rc2-signing.txt); then
+          previous_fingerprint=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' previous-signing.txt)
+          current_fingerprint=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' rc2-signing.txt)
+          configured_fingerprint=$(keytool -exportcert -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | sha256sum | cut -d ' ' -f 1)
+          recorded_file=$(find previous-premium -name debug-signing-fingerprint.txt -print -quit)
+          recorded_fingerprint=unavailable
+          if [ -n "$recorded_file" ]; then
+            recorded_fingerprint=$(sed -n 's/^Debug certificate SHA256: //p' "$recorded_file" | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          fi
+          echo "::notice::Verificación de firma. Caché exacta: $CACHE_HIT. APK anterior: $previous_fingerprint. Almacén anterior registrado: $recorded_fingerprint. Almacén restaurado: $configured_fingerprint. APK RC2: $current_fingerprint."
+          if [ -z "$previous_fingerprint" ] || [ "$previous_fingerprint" != "$current_fingerprint" ]; then
             echo "::error::El certificado de RC2 no coincide con el APK 0.9.10-premium. No se publicará el APK."
             exit 1
           fi
+          diff -u <(grep 'certificate SHA-256 digest:' previous-signing.txt | sed 's/.*digest: //') <(grep 'certificate SHA-256 digest:' rc2-signing.txt | sed 's/.*digest: //')
           previous_badging=$("$tools/aapt" dump badging "$previous")
           current_badging=$("$tools/aapt" dump badging "$current")
           grep -Fq "package: name='com.fep.editorpro'" <<< "$previous_badging"
