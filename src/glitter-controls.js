@@ -1,4 +1,4 @@
-import {glitterSettings,palettes,glitterPresets,applyGlitterPreset} from './glitter.js?v=fep-6a4c2734f7b31778';
+import {glitterSettings,palettes,glitterPresets,applyGlitterPreset} from './glitter.js?v=fep-7f64b59bce007c10';
 export function createGlitterControls({get=id=>document.getElementById(id),preview,onMaterialChange=()=>{},onDraftChange=()=>{}}={}){
  let material=glitterSettings(),draft=glitterSettings(),mode='print';
  const ids=[['glitterPalette','palette'],['glitterColor','color'],['glitterSize','size'],['glitterIntensity','intensity'],['glitterFinish','finish']];

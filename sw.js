@@ -1,5 +1,5 @@
 /* B5.1: only verified application resources; IndexedDB is never opened here. */
-const BUILD='fep-6a4c2734f7b31778',MANIFEST_DIGEST='32474275afb4cb5ff55b2e1f001a8fd75e5168aa5bc3eadf857437ab5a1f3b55',PREFIX='fep-editor-app-',CACHE=PREFIX+BUILD;
+const BUILD='fep-7f64b59bce007c10',MANIFEST_DIGEST='1915b44e24128cc421ddccb5c7809776135626961b62232e8b7dc71473ebacc3',PREFIX='fep-editor-app-',CACHE=PREFIX+BUILD;
 const root=new URL('./',self.location.href),url=file=>new URL(file,root).href;
 const digest=async bytes=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const matches=async(response,hash,path='')=>{try{const mime=(response?.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase();if(path.endsWith('.js')&&!/^(?:text|application)\/(?:javascript|ecmascript|x-javascript|x-ecmascript)$/.test(mime))return false;if(path.endsWith('.css')&&mime!=='text/css')return false;if(path.endsWith('.html')&&mime!=='text/html')return false;return !!response?.ok&&await digest(await response.clone().arrayBuffer())===hash}catch{return false}};
