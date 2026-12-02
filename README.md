@@ -1,3 +1,11 @@
+# FEP Editor PRO — Premium 0.9.10 (preparación comercial)
+
+Rama de desarrollo: `desarrollo/fep-editor-pro-premium-final`. Basada en RC1 0.9.10. Uso local y offline, Android con Capacitor 8; requiere firma de producción y pruebas físicas antes de cualquier publicación comercial.
+
+**Estado:** candidato de pruebas, NO versión publicada. Mantener copias ZIP/JSON antes de reinstalar una APK con otra firma. La compilación Android realiza `python3 scripts/finalize-offline.py` antes de pruebas y empaquetado. La identidad visual oficial reside en `src/brand/logo-fep-editor-pro.png`.
+
+## Documentación histórica
+
 # Hotfix B5.1
 
 Rama `desarrollo/hotfix-b5-1`, base B5 `601ae80`. Recuperación verificada de caché y arranque, más tarjetas adaptables de Mis proyectos. No se borran proyectos/IndexedDB, no se inicia Cierre C y no se publica producción.
